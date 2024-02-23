@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6"/>
+	<Project>
+		<Option title="IPK24_CHAT_client"/>
+		<Option makefile_is_custom="1"/>
+		<Option compiler="gcc"/>
+		<Option virtualFolders="CMake Files\;"/>
+		<Build>
+			<Target title="all">
+				<Option working_dir="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 all"/>
+					<CompileFile command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="IPK24_CHAT_client">
+				<Option output="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/IPK24_CHAT_client" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug"/>
+				<Option object_output="./"/>
+				<Option type="1"/>
+				<Option compiler="gcc"/>
+				<Compiler>
+					<Add directory="/usr/include/c++/8"/>
+					<Add directory="/usr/include/x86_64-linux-gnu/c++/8"/>
+					<Add directory="/usr/include/c++/8/backward"/>
+					<Add directory="/usr/lib/gcc/x86_64-linux-gnu/8/include"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/usr/include/x86_64-linux-gnu"/>
+					<Add directory="/usr/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 IPK24_CHAT_client"/>
+					<CompileFile command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="IPK24_CHAT_client/fast">
+				<Option output="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/IPK24_CHAT_client" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug"/>
+				<Option object_output="./"/>
+				<Option type="1"/>
+				<Option compiler="gcc"/>
+				<Compiler>
+					<Add directory="/usr/include/c++/8"/>
+					<Add directory="/usr/include/x86_64-linux-gnu/c++/8"/>
+					<Add directory="/usr/include/c++/8/backward"/>
+					<Add directory="/usr/lib/gcc/x86_64-linux-gnu/8/include"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/usr/include/x86_64-linux-gnu"/>
+					<Add directory="/usr/include"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 IPK24_CHAT_client/fast"/>
+					<CompileFile command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="edit_cache">
+				<Option working_dir="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 edit_cache"/>
+					<CompileFile command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="rebuild_cache">
+				<Option working_dir="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug"/>
+				<Option type="4"/>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 rebuild_cache"/>
+					<CompileFile command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j12 -f &quot;/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+		</Build>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/include/Packet.h">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/include/TCP_Packet.h">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/include/UDP_Packet.h">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/main.cpp">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/src/Packet.cpp">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/src/TCP_Packet.cpp">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/src/UDP_Packet.cpp">
+			<Option target="IPK24_CHAT_client"/>
+		</Unit>
+		<Unit filename="/mnt/d/Documents/2_School/VUT-FIT/6.sem/IPK/IPK24_CHAT_client/CMakeLists.txt">
+			<Option virtualFolder="CMake Files\"/>
+		</Unit>
+	</Project>
+</CodeBlocks_project_file>

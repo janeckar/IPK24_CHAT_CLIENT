@@ -1,0 +1,23 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 22. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#ifndef IPK24_CHAT_CLIENT_TCP_PACKET_H
+#define IPK24_CHAT_CLIENT_TCP_PACKET_H
+
+#include <string>
+#include "Packet.h"
+
+using namespace std;
+
+class TCP_Packet : Packet {
+  protected:
+    string msg;
+  public:
+    string GetPacketBuffer();
+    void WritePacketBuffer();
+};
+
+#endif //IPK24_CHAT_CLIENT_TCP_PACKET_H
