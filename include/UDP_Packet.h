@@ -15,9 +15,13 @@ using namespace std;
 class UDP_Packet : Packet {
   protected:
     vector<unsigned char> buffer;
+    void WritePacketContent() override;
   public:
     unsigned short msg_id;
+
     vector<unsigned char> GetPacketBuffer();
+    void ReadPacketContent() override;
+
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_PACKET_H

@@ -12,22 +12,25 @@
 
 using namespace std;
 
-enum Packet_type{
-    CONFIRM = 0,
-    REPLY = 1,
-    AUTH = 2,
-    JOIN = 3,
-    MSG = 4,
-    ERR = 0xFE,
-    BYE = 0xFF
-};
-
 /**
  * Interface of packet
  */
 class Packet{
-  public:
+  protected:
     virtual void WritePacketContent() = 0;
+  public:
+    enum Type : unsigned short {
+        CONFIRM = 0,
+        REPLY = 1,
+        AUTH = 2,
+        JOIN = 3,
+        MSG = 4,
+        ERR = 0xFE,
+        BYE = 0xFF
+    };
+
+    Type type = CONFIRM;
+
     virtual void ReadPacketContent() = 0;
 };
 

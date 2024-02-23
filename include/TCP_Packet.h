@@ -10,14 +10,14 @@
 #include <string>
 #include "Packet.h"
 
-using namespace std;
-
-class TCP_Packet : Packet {
+class TCP_Packet : public Packet {
   protected:
     string msg;
+    void WritePacketContent() override;
   public:
-    string GetPacketBuffer();
-    void WritePacketBuffer();
+    const string & GetPacketContent();
+    void ReadPacketContent() override;
+    static Packet::Type GetPacketType(string msg_str);
 };
 
 #endif //IPK24_CHAT_CLIENT_TCP_PACKET_H
