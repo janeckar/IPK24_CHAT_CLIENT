@@ -5,3 +5,15 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../include/Str.h"
+
+std::string str::to_upper(const std::string & input) {
+  std::string output = input;
+  std::transform(input.begin(), input.end(), output.begin(), ::toupper);
+  return output;
+}
+
+std::string str::to_lower(const std::string & input) {
+  std::string output = input;
+  std::transform(input.begin(), input.end(), output.begin(), ::tolower);
+  return output;
+}

@@ -7,8 +7,12 @@
 #ifndef IPK24_CHAT_CLIENT_STR_H
 #define IPK24_CHAT_CLIENT_STR_H
 
-namespace str {
+#include <string>
+#include <algorithm>
 
+namespace str {
+    std::string to_upper(const std::string & input);
+    std::string to_lower(const std::string & input);
 }
 
 #endif //IPK24_CHAT_CLIENT_STR_H
