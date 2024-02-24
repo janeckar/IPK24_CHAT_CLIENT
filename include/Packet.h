@@ -7,8 +7,9 @@
 #ifndef IPK24_CHATCLIENT_PACKET_H
 #define IPK24_CHATCLIENT_PACKET_H
 
-// udp packets will use std::vector<unsigned char>
-// tcp packets will use std::string and I think that it is reasonable
+#include <vector>
+#include <string>
+#include <map>
 
 using namespace std;
 
@@ -25,10 +26,12 @@ class Packet{
         AUTH = 2,
         JOIN = 3,
         MSG = 4,
+        UNKNOWN = 0xFD, // TODO unsupported packet types maybe make Type int and assign -1 to this
         ERR = 0xFE,
-        BYE = 0xFF
+        BYE = 0xFF,
     };
-
+    static const map<Type, const string> type_str;
+    static const map<const string, Type> str_type;
     Type type = CONFIRM;
 
     virtual void ReadPacketContent() = 0;

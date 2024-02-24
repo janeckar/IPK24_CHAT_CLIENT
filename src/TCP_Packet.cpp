@@ -5,23 +5,17 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../include/TCP_Packet.h"
-#include <iostream>
+#include "../include/Str.h"
 
 const string & TCP_Packet::GetPacketContent() {
   const string & msg_ref = msg;
   return msg_ref;
 }
 
-Packet::Type TCP_Packet::GetPacketType(string msg_str) {
-  string msg_type;
-  for(char c: msg_str){
-    if(c == ' ' && ("msg" == msg_type. std::toupper())){
-      std::toupper(msg_type)
-      // check for Equality with "MSG" or "ERROR"
-
-    }
-
-    msg_type
-
-  }
+Packet::Type TCP_Packet::GetPacketType(const string & msg_str) {
+  string msg_type = str::get_first_word(msg_str);
+  msg_type = str::to_upper(msg_type);
+  return Packet::str_type.count(msg_type)
+    ? Packet::str_type.at(msg_type)
+    : Packet::Type::UNKNOWN;
 }

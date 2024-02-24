@@ -10,4 +10,5 @@ add_executable(IPK24_CHAT_client main.cpp
         src/TCP_Packet.cpp
         include/TCP_Packet.h
         src/Str.cpp
-        include/Str.h)
+        include/Str.h
+        src/Packet.cpp)
