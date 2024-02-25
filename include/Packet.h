@@ -20,15 +20,15 @@ class Packet{
   protected:
     virtual void WritePacketContent() = 0;
   public:
-    enum Type : unsigned short {
+    enum Type : unsigned char {
         CONFIRM = 0,
         REPLY = 1,
         AUTH = 2,
         JOIN = 3,
         MSG = 4,
-        UNKNOWN = 0xFD, // TODO unsupported packet types maybe make Type int and assign -1 to this
         ERR = 0xFE,
         BYE = 0xFF,
+        UNKNOWN = 0xFD // value not in protocol
     };
     static const map<Type, const string> type_str;
     static const map<const string, Type> str_type;

@@ -15,12 +15,13 @@ using namespace std;
 class UDP_Packet : Packet {
   protected:
     vector<unsigned char> buffer;
-    void WritePacketContent() override;
+    static unsigned short ReadMsgId(const unsigned char *&buff_ptr, unsigned int &remainder);
+    static Packet::Type ReadType(const unsigned char *&buff_ptr, unsigned int &remainder);
   public:
     unsigned short msg_id;
 
-    vector<unsigned char> GetPacketBuffer();
-    void ReadPacketContent() override;
+    const vector<unsigned char> &GetPacketContent();
+    static Packet::Type GetPacketType(const vector<unsigned char> &buffer);
 
 };
 
