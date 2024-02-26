@@ -4,8 +4,8 @@
  * created: 14. 2. 2024                *
  * * * * * * * * * * * * * * * * * * * */
 
-#ifndef IPK24_CHATCLIENT_PACKET_H
-#define IPK24_CHATCLIENT_PACKET_H
+#ifndef IPK24_CHAT_CLIENT_PACKET_H
+#define IPK24_CHAT_CLIENT_PACKET_H
 
 #include <vector>
 #include <string>
@@ -17,8 +17,6 @@ using namespace std;
  * Interface of packet
  */
 class Packet{
-  protected:
-    virtual void WritePacketContent() = 0;
   public:
     enum Type : unsigned char {
         CONFIRM = 0,
@@ -32,9 +30,11 @@ class Packet{
     };
     static const map<Type, const string> type_str;
     static const map<const string, Type> str_type;
-    Type type = CONFIRM;
+    // Type type = CONFIRM;
 
+    virtual void WritePacketContent() = 0;
     virtual void ReadPacketContent() = 0;
+    virtual void PrintPacket() = 0;
 };
 
-#endif //IPK24_CHATCLIENT_PACKET_H
+#endif //IPK24_CHAT_CLIENT_PACKET_H

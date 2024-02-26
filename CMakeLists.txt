@@ -11,4 +11,6 @@ add_executable(IPK24_CHAT_client main.cpp
         include/TCP_Packet.h
         src/Str.cpp
         include/Str.h
-        src/Packet.cpp)
+        src/Packet.cpp
+        src/MSG_UDP_Packet.cpp
+        include/MSG_UDP_Packet.h)

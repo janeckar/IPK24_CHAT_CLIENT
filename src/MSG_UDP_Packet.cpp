@@ -1,0 +1,39 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 25. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#include <iostream>
+#include "../include/MSG_UDP_Packet.h"
+
+MSG_UDP_Packet::MSG_UDP_Packet(unsigned short msgId, const string &displayName, const string &msgContents) {
+  _msg_id = msgId;
+  _display_name = displayName;
+  _msg_contents = msgContents;
+}
+
+MSG_UDP_Packet::MSG_UDP_Packet(const vector<unsigned char> &new_buffer) {
+  _buffer = new_buffer;
+}
+
+void MSG_UDP_Packet::WritePacketContent() {
+  _buffer.clear();
+  AppendTypeToBuffer(Packet::Type::MSG);
+  AppendMsgIdToBuffer(msg_id);
+  AppendStringToBuffer(display_name);
+  AppendStringToBuffer(msg_contents);
+}
+
+void MSG_UDP_Packet::ReadPacketContent() {
+  unsigned int cur_size = _buffer.size();
+  const unsigned char* data = _buffer.data();
+  ReadType(data, cur_size);
+  _msg_id = ReadMsgId(&data, cur_size);
+  _display_name = ReadDisplayName(data, cur_size);
+  _msg_contents = ReadMsgContents(data, cur_size);
+}
+
+void MSG_UDP_Packet::PrintPacket() {
+  cout << display_name << ": " << msg_contents << endl;
+}
