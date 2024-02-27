@@ -20,21 +20,21 @@ namespace str {
      * @param input string to be converted
      * @return string in upper case
      */
-    std::string to_upper(const std::string &input);
+    std::string toUpper(const std::string &input);
 
     /**
      * @brief Converts string to lower case
      * @param input string to be converted
      * @return string in lower case
      */
-    std::string to_lower(const std::string &input);
+    std::string toLower(const std::string &input);
 
     /**
      * @brief Get first word separated by space
      * @param input string text
      * @return string first word in the text
      */
-    std::string get_first_word(const std::string &input);
+    std::string getFirstWord(const std::string &input);
 
     /**
      * @brief Tells if the string characters correspond to the predicate
@@ -70,28 +70,28 @@ namespace str {
      * @param text string to be tested
      * @return true if the text is in Username or ChannelID format
      */
-    bool is_username_or_channelId(const std::string &text);
+    bool isUsernameOrChannelId(const std::string &text);
 
     /**
      * @brief Tells if the string text is valid Secret
      * @param text string to be tested
      * @return true if the text is valid Secret
      */
-    bool is_secret(const std::string &text);
+    bool isSecret(const std::string &text);
 
     /**
      * @brief Tells if the string text is valid DisplayName
      * @param text string to be tested
      * @return true if the text is valid DisplayName
      */
-    bool is_display_name(const std::string &text);
+    bool isDisplayName(const std::string &text);
 
     /**
      * @brief Tells if the string text is valid Message Content
      * @param text string to be tested
      * @return true if the text is valid Message Content
      */
-    bool is_msg_content(const std::string &text);
+    bool isMsgContent(const std::string &text);
 }
 
 #endif //IPK24_CHAT_CLIENT_STR_H

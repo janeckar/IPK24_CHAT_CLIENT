@@ -7,7 +7,7 @@ using namespace std;
 
 int main() {
   std::string hello = "Hello World!";
-  cout << str::to_upper(hello) << endl;
+  cout << str::toUpper(hello) << endl;
   cout << sizeof(long) << endl;
   MSG_UDP_Packet packet(9, "Temeraire", "Welcome in our intro");
   packet.PrintPacket();

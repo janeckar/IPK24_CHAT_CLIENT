@@ -15,12 +15,14 @@ using namespace std;
 class UDP_Packet : public Packet {
   private:
     static string ReadString(const unsigned char *&buff_ptr, unsigned int &remainder);
+    static unsigned char ReadByte(const unsigned char *&buff_ptr, unsigned int &remainder);
   protected:
     vector<unsigned char> _buffer;
     unsigned short _msg_id;
 
     static unsigned short ReadMsgId(const unsigned char **buff_ptr, unsigned int &remainder);
     static Packet::Type ReadType(const unsigned char *&buff_ptr, unsigned int &remainder);
+    static bool ReadBool(const unsigned char *&buff_ptr, unsigned int &remainder);
     static string ReadDisplayName(const unsigned char *&buff_ptr, unsigned int &remainder);
     static string ReadMsgContents(const unsigned char *&buff_ptr, unsigned int &remainder);
     static string ReadUsername(const unsigned char *&buff_ptr, unsigned int &remainder);

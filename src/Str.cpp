@@ -8,19 +8,19 @@
 #include <sstream>
 #include "../include/Str.h"
 
-std::string str::to_upper(const std::string & input) {
+std::string str::toUpper(const std::string & input) {
   std::string output = input;
   std::transform(input.begin(), input.end(), output.begin(), ::toupper);
   return output;
 }
 
-std::string str::to_lower(const std::string &input) {
+std::string str::toLower(const std::string &input) {
   std::string output = input;
   std::transform(input.begin(), input.end(), output.begin(), ::tolower);
   return output;
 }
 
-std::string str::get_first_word(const std::string &input) {
+std::string str::getFirstWord(const std::string &input) {
   std::istringstream str_stream(input);
   std::string word;
   str_stream >> word;
@@ -47,18 +47,18 @@ bool str::isVisibleCharSpace(const char &c) {
   return (' ' <= c && c <= '~');
 }
 
-bool str::is_username_or_channelId(const std::string &text) {
+bool str::isUsernameOrChannelId(const std::string &text) {
   return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
 }
 
-bool str::is_secret(const std::string &text) {
+bool str::isSecret(const std::string &text) {
   return text.size() <= SECRET_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
 }
 
-bool str::is_display_name(const std::string &text) {
+bool str::isDisplayName(const std::string &text) {
   return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isVisibleChar);
 }
 
-bool str::is_msg_content(const std::string &text) {
+bool str::isMsgContent(const std::string &text) {
   return text.size() <= MESSAGE_CONTENT_MAXLENGTH && consistsOf(text, isVisibleCharSpace);
 }

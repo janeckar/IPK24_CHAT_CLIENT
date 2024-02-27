@@ -7,6 +7,7 @@
 #include <arpa/inet.h>
 #include <cstring>
 #include "../include/UDP_Packet.h"
+#include "../include/Str.h"
 
 // private
 
@@ -24,6 +25,16 @@ string UDP_Packet::ReadString(const unsigned char *&buff_ptr, unsigned int &rema
   return text;
 }
 
+unsigned char UDP_Packet::ReadByte(const unsigned char *&buff_ptr, unsigned int &remainder) {
+  if(remainder < sizeof(unsigned char)){
+    throw std::logic_error("Byte is not in Packet.");
+  }
+  unsigned char byte = *buff_ptr;
+  buff_ptr++;
+  remainder--;
+  return byte;
+}
+
 // protected
 
 unsigned short UDP_Packet::ReadMsgId(const unsigned char **buff_ptr, unsigned int &remainder) {
@@ -38,18 +49,22 @@ unsigned short UDP_Packet::ReadMsgId(const unsigned char **buff_ptr, unsigned in
 }
 
 Packet::Type UDP_Packet::ReadType(const unsigned char *&buff_ptr, unsigned int &remainder) {
-  if(remainder < sizeof(unsigned char)){
-    return Packet::Type::UNKNOWN;
-  }
-  auto packet_type = static_cast<Type>(*buff_ptr);
-  buff_ptr++;
-  remainder--;
+  Type packet_type = static_cast<Type>(ReadByte(buff_ptr, remainder));
   return packet_type;
+}
+
+bool UDP_Packet::ReadBool(const unsigned char *&buff_ptr, unsigned int &remainder) {
+  unsigned char byte = ReadByte(buff_ptr, remainder);
+  if(byte > 1){
+    throw std::logic_error("Byte cannot be converted to bool value.");
+  }
+  bool value = static_cast<bool>(byte);
+  return value;
 }
 
 string UDP_Packet::ReadDisplayName(const unsigned char *&buff_ptr, unsigned int &remainder) {
   string displayName = ReadString(buff_ptr, remainder);
-  if(false){ // TODO
+  if(!str::isDisplayName(displayName)){
     throw std::logic_error("Display name is not in right format.");
   }
   return displayName;
@@ -57,15 +72,15 @@ string UDP_Packet::ReadDisplayName(const unsigned char *&buff_ptr, unsigned int 
 
 string UDP_Packet::ReadMsgContents(const unsigned char *&buff_ptr, unsigned int &remainder) {
   string msgContents = ReadString(buff_ptr, remainder);
-  if(false){ // TODO
-    throw std::logic_error("Msg Content is not in right format.");
+  if(!str::isMsgContent(msgContents)){
+    throw std::logic_error("Message Content is not in right format.");
   }
   return msgContents;
 }
 
 string UDP_Packet::ReadUsername(const unsigned char *&buff_ptr, unsigned int &remainder) {
   string userName = ReadString(buff_ptr, remainder);
-  if(false){ // TODO
+  if(!str::isUsernameOrChannelId(userName)){
     throw std::logic_error("Username is not in right format.");
   }
   return userName;
@@ -73,7 +88,7 @@ string UDP_Packet::ReadUsername(const unsigned char *&buff_ptr, unsigned int &re
 
 string UDP_Packet::ReadChannelId(const unsigned char *&buff_ptr, unsigned int &remainder) {
   string channelId = ReadString(buff_ptr, remainder);
-  if(false){ // TODO
+  if(!str::isUsernameOrChannelId(channelId)){
     throw std::logic_error("Channel ID is not in right format.");
   }
   return channelId;
@@ -81,7 +96,7 @@ string UDP_Packet::ReadChannelId(const unsigned char *&buff_ptr, unsigned int &r
 
 string UDP_Packet::ReadSecret(const unsigned char *&buff_ptr, unsigned int &remainder) {
   string secret = ReadString(buff_ptr, remainder);
-  if(false){ // TODO
+  if(!str::isSecret(secret)){
     throw std::logic_error("Secret is not in right format.");
   }
   return secret;

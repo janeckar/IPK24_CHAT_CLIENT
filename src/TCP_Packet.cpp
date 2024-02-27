@@ -13,8 +13,8 @@ const string & TCP_Packet::GetPacketContent() {
 }
 
 Packet::Type TCP_Packet::GetPacketType(const string & msg_str) {
-  string msg_type = str::get_first_word(msg_str);
-  msg_type = str::to_upper(msg_type);
+  string msg_type = str::getFirstWord(msg_str);
+  msg_type = str::toUpper(msg_type);
   return Packet::str_type.count(msg_type)
     ? Packet::str_type.at(msg_type)
     : Packet::Type::UNKNOWN;
