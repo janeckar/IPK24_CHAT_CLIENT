@@ -1,7 +1,7 @@
 #include <iostream>
 #include "include/Str.h"
 #include "include/Packet.h"
-#include "include/MSG_UDP_Packet.h"
+#include "include/UDP_MSG_Packet.h"
 
 using namespace std;
 
@@ -9,7 +9,7 @@ int main() {
   std::string hello = "Hello World!";
   cout << str::toUpper(hello) << endl;
   cout << sizeof(long) << endl;
-  MSG_UDP_Packet packet(9, "Temeraire", "Welcome in our intro");
+  UDP_MSG_Packet packet(9, "Temeraire", "Welcome in our intro");
   packet.PrintPacket();
   cout << "Type: " << Packet::type_str.at(Packet::Type::MSG) << " id: "
        << packet.msg_id << " name: " << packet.display_name << " msg: "

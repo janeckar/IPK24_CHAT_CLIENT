@@ -5,19 +5,20 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include <iostream>
-#include "../include/MSG_UDP_Packet.h"
+#include "../include/UDP_MSG_Packet.h"
+#include "../include/Output.h"
 
-MSG_UDP_Packet::MSG_UDP_Packet(unsigned short msgId, const string &displayName, const string &msgContents) {
+UDP_MSG_Packet::UDP_MSG_Packet(unsigned short msgId, const string &displayName, const string &msgContents) {
   _msg_id = msgId;
   _display_name = displayName;
   _msg_contents = msgContents;
 }
 
-MSG_UDP_Packet::MSG_UDP_Packet(const vector<unsigned char> &new_buffer) {
+UDP_MSG_Packet::UDP_MSG_Packet(const vector<unsigned char> &new_buffer) {
   _buffer = new_buffer;
 }
 
-void MSG_UDP_Packet::WritePacketContent() {
+void UDP_MSG_Packet::WritePacketContent() {
   _buffer.clear();
   AppendTypeToBuffer(Packet::Type::MSG);
   AppendMsgIdToBuffer(msg_id);
@@ -25,7 +26,7 @@ void MSG_UDP_Packet::WritePacketContent() {
   AppendStringToBuffer(msg_contents);
 }
 
-void MSG_UDP_Packet::ReadPacketContent() {
+void UDP_MSG_Packet::ReadPacketContent() {
   unsigned int cur_size = _buffer.size();
   const unsigned char* data = _buffer.data();
   ReadType(data, cur_size);
@@ -34,6 +35,7 @@ void MSG_UDP_Packet::ReadPacketContent() {
   _msg_contents = ReadMsgContents(data, cur_size);
 }
 
-void MSG_UDP_Packet::PrintPacket() {
+void UDP_MSG_Packet::PrintPacket() {
+  output::printMessage(display_name, msg_contents);
   cout << display_name << ": " << msg_contents << endl;
 }

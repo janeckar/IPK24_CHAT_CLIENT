@@ -114,6 +114,10 @@ void UDP_Packet::AppendTypeToBuffer(Packet::Type packet_type) {
   _buffer.push_back(packet_type);
 }
 
+void UDP_Packet::AppendBoolToBuffer(bool value) {
+  _buffer.push_back(value);
+}
+
 void UDP_Packet::AppendStringToBuffer(std::string str) {
   unsigned int current_size = _buffer.size();
   _buffer.resize(current_size + str.size());

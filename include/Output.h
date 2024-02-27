@@ -1,0 +1,19 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 27. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#ifndef IPK24_CHAT_CLIENT_OUTPUT_H
+#define IPK24_CHAT_CLIENT_OUTPUT_H
+
+
+namespace output {
+  void printIncomingError(const std::string &displayName, const std::string &messageContent);
+  void printError(const std::string &messageContent);
+  void printMessage(const std::string &displayName, const std::string &messageContent);
+  void printReply(bool result, const std::string &reason);
+}
+
+
+#endif //IPK24_CHAT_CLIENT_OUTPUT_H

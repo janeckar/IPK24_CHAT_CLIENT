@@ -30,6 +30,7 @@ class UDP_Packet : public Packet {
     static string ReadSecret(const unsigned char *&buff_ptr, unsigned int &remainder);
     void AppendMsgIdToBuffer(unsigned short msgId);
     void AppendTypeToBuffer(Packet::Type packet_type);
+    void AppendBoolToBuffer(bool value);
     void AppendStringToBuffer(string str);
   public:
     const unsigned short &msg_id = _msg_id;

@@ -1,0 +1,30 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 27. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#include <iostream>
+#include "../include/Output.h"
+
+using namespace std;
+
+void output::printError(const std::string &messageContent) {
+  cerr << "ERROR: " << messageContent << endl;
+}
+
+void output::printIncomingError(const std::string &displayName, const std::string &messageContent) {
+  cerr << "ERROR FROM " << displayName << ": " << messageContent << endl;
+}
+
+void output::printMessage(const std::string &displayName, const std::string &messageContent) {
+  cout << displayName << ": " << messageContent << endl;
+}
+
+void output::printReply(bool result, const std::string &reason) {
+  if(result){
+    cerr << "Success: " << reason << endl;
+  } else {
+    cerr << "Failure: " << reason << endl;
+  }
+}
