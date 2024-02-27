@@ -27,42 +27,38 @@ std::string str::get_first_word(const std::string &input) {
   return word;
 }
 
-bool str::consistsOf_alpha_num_hyphen(const std::string &text) {
+bool str::consistsOf(const std::string &text,const std::function<bool(unsigned char)> &predicate) {
   for(unsigned char c: text){
-    if(('A' >= c || c >= 'Z') && ('a' >= c || c >= 'z') && ('0' >= c || c >= '9') && (c != '-'))
+    if(!predicate(c))
       return false;
   }
   return true;
 }
 
-bool str::consistsOf_visible_char(const std::string &text) {
-  for(unsigned char c: text){
-    if('!' >= c || c >= '~')
-      return false;
-  }
-  return true;
+bool str::isAlphaNumHyphen(const char &c) {
+  return (('A' <= c && c <= 'Z') || ('a' <= c && c <= 'z') || ('0' <= c && c <= '9') || (c == '-'));
 }
 
-bool str::consistsOf_visible_char_space(const std::string &text) {
-  for(unsigned char c: text){
-    if(' ' >= c || c >= '~')
-      return false;
-  }
-  return true;
+bool str::isVisibleChar(const char &c) {
+  return ('!' <= c && c <= '~');
+}
+
+bool str::isVisibleCharSpace(const char &c) {
+  return (' ' <= c && c <= '~');
 }
 
 bool str::is_username_or_channelId(const std::string &text) {
-  return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf_alpha_num_hyphen(text);
+  return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
 }
 
 bool str::is_secret(const std::string &text) {
-  return text.size() <= SECRET_MAXLENGTH && consistsOf_alpha_num_hyphen(text);
+  return text.size() <= SECRET_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
 }
 
 bool str::is_display_name(const std::string &text) {
-
+  return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isVisibleChar);
 }
 
 bool str::is_msg_content(const std::string &text) {
-
+  return text.size() <= MESSAGE_CONTENT_MAXLENGTH && consistsOf(text, isVisibleCharSpace);
 }
