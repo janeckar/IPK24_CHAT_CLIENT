@@ -12,8 +12,8 @@
 class UDP_CONFIRM_Packet : public UDP_Packet {
   protected:
   public:
-    UDP_CONFIRM_Packet(unsigned short msgId);
-    UDP_CONFIRM_Packet(const vector<unsigned char> &new_buffer);
+    explicit UDP_CONFIRM_Packet(unsigned short msgId);
+    explicit UDP_CONFIRM_Packet(const vector<unsigned char> &new_buffer);
     void WritePacketContent() override;
     void ReadPacketContent() override;
 };

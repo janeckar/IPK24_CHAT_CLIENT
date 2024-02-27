@@ -1,6 +1,8 @@
-//
-// Created by radek on 025, 25-Feb-24.
-//
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 25. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
 
 #ifndef IPK24_CHAT_CLIENT_UDP_MSG_PACKET_H
 #define IPK24_CHAT_CLIENT_UDP_MSG_PACKET_H

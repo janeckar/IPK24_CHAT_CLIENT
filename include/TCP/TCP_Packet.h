@@ -8,7 +8,7 @@
 #define IPK24_CHAT_CLIENT_TCP_PACKET_H
 
 #include <string>
-#include "Packet.h"
+#include "../Packet.h"
 
 class TCP_Packet : public Packet {
   protected:

@@ -4,8 +4,8 @@
  * created: 22. 2. 2024                *
  * * * * * * * * * * * * * * * * * * * */
 
-#include "../include/TCP_Packet.h"
-#include "../include/Str.h"
+#include "../../include/TCP/TCP_Packet.h"
+#include "../../include/Str.h"
 
 const string & TCP_Packet::GetPacketContent() {
   const string & msg_ref = msg;

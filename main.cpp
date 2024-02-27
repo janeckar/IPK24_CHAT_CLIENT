@@ -1,7 +1,7 @@
 #include <iostream>
 #include "include/Str.h"
 #include "include/Packet.h"
-#include "include/UDP_MSG_Packet.h"
+#include "include/UDP/UDP_MSG_Packet.h"
 
 using namespace std;
 

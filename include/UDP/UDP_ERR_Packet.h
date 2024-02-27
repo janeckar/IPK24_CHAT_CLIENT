@@ -1,0 +1,28 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 27. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#ifndef IPK24_CHAT_CLIENT_UDP_ERR_PACKET_H
+#define IPK24_CHAT_CLIENT_UDP_ERR_PACKET_H
+
+#include "UDP_Packet.h"
+
+class UDP_ERR_Packet : public UDP_Packet {
+  protected:
+    string _display_name;
+    string _msg_contents;
+  public:
+    const string &display_name = _display_name;
+    const string &msg_contents = _msg_contents;
+
+    UDP_ERR_Packet(unsigned short msgId, const string &displayName, const string &msgContents);
+    explicit UDP_ERR_Packet(const vector<unsigned char> &new_buffer);
+    void WritePacketContent() override;
+    void ReadPacketContent() override;
+    void PrintPacket() override;
+};
+
+
+#endif //IPK24_CHAT_CLIENT_UDP_ERR_PACKET_H

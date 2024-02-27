@@ -6,8 +6,8 @@
 
 #include <arpa/inet.h>
 #include <cstring>
-#include "../include/UDP_Packet.h"
-#include "../include/Str.h"
+#include "../../include/UDP/UDP_Packet.h"
+#include "../../include/Str.h"
 
 // private
 

@@ -8,7 +8,7 @@
 #define IPK24_CHAT_CLIENT_UDP_PACKET_H
 
 #include <vector>
-#include "Packet.h"
+#include "../Packet.h"
 
 using namespace std;
 

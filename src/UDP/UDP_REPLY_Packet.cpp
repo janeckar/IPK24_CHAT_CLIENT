@@ -5,8 +5,8 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include <iostream>
-#include "../include/UDP_REPLY_Packet.h"
-#include "../include/Output.h"
+#include "../../include/UDP/UDP_REPLY_Packet.h"
+#include "../../include/Output.h"
 
 UDP_REPLY_Packet::UDP_REPLY_Packet(unsigned short msgId, bool result, unsigned short refMsgId,
                                    std::string &msgContents) {
