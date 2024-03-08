@@ -21,8 +21,27 @@ struct ArgsClient {
     u_int32_t udp_retransmissions= IPK24CHAT_DEFAULT_RETRANSMISSIONS;
 };
 
+/**
+ * @brief connects socket and returns it
+ *
+ * Will translate hostname to ip address and
+ * creates socket which then is connected to host
+ * and the connected socket is returned.
+ * Needs to be closed.
+ *
+ * @param args Client arguments
+ * @return socket file descriptor
+ */
 int connectClientSocket(const ArgsClient & args);
 
+/**
+ * Parses command line arguments and assigns them in
+ * ArgsClient structure.
+ *
+ * @param argc command line argument count
+ * @param argv command line arguments in array
+ * @return ArgsClient structure with parsed command line arguments
+ */
 ArgsClient parse_args(int argc, char *argv[]);
 
 #endif //IPK24_CHAT_CLIENT_ARG_PARSE_H

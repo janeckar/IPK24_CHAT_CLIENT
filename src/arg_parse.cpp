@@ -15,17 +15,6 @@
 
 using namespace std;
 
-/**
- * @brief connects socket and returns it
- *
- * Will translate hostname to ip address and
- * creates socket which then is connected to host
- * and the connected socket is returned.
- * Needs to be closed.
- *
- * @param args Client arguments
- * @return socket file descriptor
- */
 int connectClientSocket(const ArgsClient & args){
   int status, sock;
   addrinfo* result, *result_ptr;
