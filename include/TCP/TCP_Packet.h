@@ -12,8 +12,11 @@
 
 class TCP_Packet : public Packet {
   protected:
-    string msg;
+    string _msg;
   public:
+    const string &msg = _msg;
+
+    TCP_Packet(const string &msg);
     const string & GetPacketContent();
     static Packet::Type GetPacketType(const string & msg_str);
 };

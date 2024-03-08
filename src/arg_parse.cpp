@@ -1,0 +1,117 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 7. 3. 2024                 *
+ * * * * * * * * * * * * * * * * * * * */
+
+#include <iostream>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <getopt.h>
+#include "../include/arg_parse.h"
+#include "../include/Str.h"
+
+using namespace std;
+
+/**
+ * @brief connects socket and returns it
+ *
+ * Will translate hostname to ip address and
+ * creates socket which then is connected to host
+ * and the connected socket is returned.
+ * Needs to be closed.
+ *
+ * @param args Client arguments
+ * @return socket file descriptor
+ */
+int connectClientSocket(const ArgsClient & args){
+  int status, sock;
+  addrinfo* result, *result_ptr;
+  addrinfo hints{.ai_family = AF_INET,
+                 .ai_socktype = args.socketType};
+  string str_server_port = to_string(args.server_port);
+  int s = getaddrinfo(args.hostname_ipaddress, str_server_port.c_str(), &hints, &result);
+  if(s != 0){
+    cerr << "getaddrinfo: " << gai_strerror(s) << endl;
+    exit(EXIT_FAILURE);
+  }
+
+  for(result_ptr = result; result_ptr != nullptr; result_ptr = result_ptr->ai_next){
+    sock = socket(result_ptr->ai_family, result_ptr->ai_socktype, result_ptr->ai_protocol);
+    if(sock == -1) {
+      continue;
+    }
+
+    if(connect(sock, result_ptr->ai_addr, result_ptr->ai_addrlen) != -1) {
+      break; // Success
+    }
+    close(sock);
+  }
+
+  freeaddrinfo(result);
+
+  if(result_ptr == nullptr){
+    cerr << "Could not connect." << endl;
+    exit(EXIT_FAILURE);
+  }
+
+  return sock;
+}
+
+
+ArgsClient parse_args(int argc, char *argv[]){
+  ArgsClient args;
+  string protocol;
+  const char* opts = "t:s:p:d:r:h";
+  int opt;
+  while ((opt = getopt(argc, argv, opts)) != -1) {
+    switch (opt) {
+      case 't':
+        protocol = str::toLower(optarg);
+        if(protocol == "tcp"){
+          args.socketType = SOCK_STREAM;
+        }
+        else if(protocol == "udp"){
+          args.socketType = SOCK_DGRAM;
+        }
+        else{
+          cerr << "Invalid transport protocol" << endl;
+          exit(EXIT_FAILURE);
+        }
+        break;
+      case 's':
+        args.hostname_ipaddress = optarg;
+        break;
+      case 'p':
+        args.server_port = stoi(optarg);
+        break;
+      case 'd':
+        args.udp_timeout = stoi(optarg);
+        break;
+      case 'r':
+        args.udp_retransmissions= stoi(optarg);
+        break;
+      case 'h':
+        // Print help message
+        std::cout << "Usage: " << argv[0] << " [options]" << std::endl;
+        std::cout << "Options:" << std::endl;
+        std::cout << "  -t <protocol>    Transport protocol used for connection (tcp or udp)" << std::endl;
+        std::cout << "  -s <address>     Server IP or hostname" << std::endl;
+        std::cout << "  -p <port>        Server port (default: 4567)" << std::endl;
+        std::cout << "  -d <timeout>     UDP confirmation timeout (default: 250)" << std::endl;
+        std::cout << "  -r <retries>     Maximum number of UDP retransmissions (default: 3)" << std::endl;
+        std::cout << "  -h               Prints program help output and exits" << std::endl;
+        exit(EXIT_SUCCESS);
+      default:
+        std::cerr << "Usage: " << argv[0] << " -t <protocol> -s <address> [-p <port>] [-d <timeout>] [-r <retries>] [-h]" << std::endl;
+        exit(EXIT_FAILURE);
+    }
+  }
+  if(args.hostname_ipaddress.empty()){
+    cerr << "No hostname or ipaddress was given." << endl;
+    exit(EXIT_FAILURE);
+  }
+  return args;
+}
