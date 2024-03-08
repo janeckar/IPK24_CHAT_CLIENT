@@ -32,7 +32,7 @@ int connectClientSocket(const ArgsClient & args){
   addrinfo hints{.ai_family = AF_INET,
                  .ai_socktype = args.socketType};
   string str_server_port = to_string(args.server_port);
-  int s = getaddrinfo(args.hostname_ipaddress, str_server_port.c_str(), &hints, &result);
+  int s = getaddrinfo(args.hostname_ipaddress.c_str(), str_server_port.c_str(), &hints, &result);
   if(s != 0){
     cerr << "getaddrinfo: " << gai_strerror(s) << endl;
     exit(EXIT_FAILURE);

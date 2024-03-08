@@ -15,7 +15,7 @@ const uint32_t IPK24CHAT_DEFAULT_RETRANSMISSIONS = 3;
 
 struct ArgsClient {
     __socket_type socketType = SOCK_STREAM;
-    const char* hostname_ipaddress = "";
+    std::string hostname_ipaddress;
     uint16_t server_port = IPK24CHAT_SERVER_PORT;
     uint32_t udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
     u_int32_t udp_retransmissions= IPK24CHAT_DEFAULT_RETRANSMISSIONS;
