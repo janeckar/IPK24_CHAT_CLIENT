@@ -10,18 +10,18 @@
 
 UDP_REPLY_Packet::UDP_REPLY_Packet(unsigned short msgId, bool result, unsigned short refMsgId,
                                    std::string &msgContents) {
-  _msg_id = msgId;
-  _result = result;
-  _ref_msg_id = refMsgId;
-  _msg_contents = msgContents;
+  msg_id = msgId;
+  result = result;
+  ref_msg_id = refMsgId;
+  msg_contents = msgContents;
 }
 
 UDP_REPLY_Packet::UDP_REPLY_Packet(const vector<unsigned char> &new_buffer) {
-  _buffer = new_buffer;
+  buffer = new_buffer;
 }
 
 void UDP_REPLY_Packet::WritePacketContent() {
-  _buffer.clear();
+  buffer.clear();
   AppendTypeToBuffer(Packet::Type::REPLY);
   AppendMsgIdToBuffer(msg_id);
   AppendBoolToBuffer(result);
@@ -31,13 +31,13 @@ void UDP_REPLY_Packet::WritePacketContent() {
 }
 
 void UDP_REPLY_Packet::ReadPacketContent() {
-  unsigned int cur_size = _buffer.size();
-  const unsigned char* data = _buffer.data();
+  unsigned int cur_size = buffer.size();
+  const unsigned char* data = buffer.data();
   ReadType(data, cur_size);
-  _msg_id = ReadMsgId(&data, cur_size);
-  _result = ReadBool(data, cur_size);
-  _ref_msg_id = ReadMsgId(&data, cur_size);
-  _msg_contents = ReadMsgContents(data, cur_size);
+  msg_id = ReadMsgId(&data, cur_size);
+  result = ReadBool(data, cur_size);
+  ref_msg_id = ReadMsgId(&data, cur_size);
+  msg_contents = ReadMsgContents(data, cur_size);
 }
 
 void UDP_REPLY_Packet::PrintPacket() {

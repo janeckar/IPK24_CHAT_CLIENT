@@ -8,22 +8,22 @@
 #include "../../include/UDP/UDP_CONFIRM_Packet.h"
 
 UDP_CONFIRM_Packet::UDP_CONFIRM_Packet(unsigned short msgId) {
-  _msg_id = msgId;
+  msg_id = msgId;
 }
 
 UDP_CONFIRM_Packet::UDP_CONFIRM_Packet(const vector<unsigned char> &new_buffer) {
-  _buffer = buffer;
+  buffer = buffer;
 }
 
 void UDP_CONFIRM_Packet::WritePacketContent() {
-  _buffer.clear();
+  buffer.clear();
   AppendTypeToBuffer(Packet::Type::CONFIRM);
   AppendMsgIdToBuffer(msg_id);
 }
 
 void UDP_CONFIRM_Packet::ReadPacketContent() {
-  unsigned int cur_size = _buffer.size();
-  const unsigned char* data = _buffer.data();
+  unsigned int cur_size = buffer.size();
+  const unsigned char* data = buffer.data();
   ReadType(data, cur_size);
-  _msg_id = ReadMsgId(&data, cur_size);
+  msg_id = ReadMsgId(&data, cur_size);
 }

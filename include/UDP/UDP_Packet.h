@@ -17,8 +17,8 @@ class UDP_Packet : public Packet {
     static string ReadString(const unsigned char *&buff_ptr, unsigned int &remainder);
     static unsigned char ReadByte(const unsigned char *&buff_ptr, unsigned int &remainder);
   protected:
-    vector<unsigned char> _buffer;
-    unsigned short _msg_id;
+    vector<unsigned char> buffer;
+    uint16_t msg_id;
 
     static unsigned short ReadMsgId(const unsigned char **buff_ptr, unsigned int &remainder);
     static Packet::Type ReadType(const unsigned char *&buff_ptr, unsigned int &remainder);
@@ -33,8 +33,8 @@ class UDP_Packet : public Packet {
     void AppendBoolToBuffer(bool value);
     void AppendStringToBuffer(string str);
   public:
-    const unsigned short &msg_id = _msg_id;
-    const vector<unsigned char> &buffer = _buffer;
+    vector<unsigned char> GetBuffer() { return buffer; };
+    uint16_t GetMsgId() { return msg_id; };
 
     const vector<unsigned char> &GetPacketContent();
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);

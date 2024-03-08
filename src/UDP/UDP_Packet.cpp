@@ -103,32 +103,32 @@ string UDP_Packet::ReadSecret(const unsigned char *&buff_ptr, unsigned int &rema
 }
 
 void UDP_Packet::AppendMsgIdToBuffer(unsigned short msgId) {
-  unsigned int write_index = _buffer.size();
-  _buffer.resize(write_index + sizeof(unsigned short));
-  unsigned char* data_ptr = _buffer.data() + write_index;
+  unsigned int write_index = buffer.size();
+  buffer.resize(write_index + sizeof(unsigned short));
+  unsigned char* data_ptr = buffer.data() + write_index;
   msgId = htons(msgId);
   *reinterpret_cast<unsigned short *>(data_ptr) = msgId;
 }
 
 void UDP_Packet::AppendTypeToBuffer(Packet::Type packet_type) {
-  _buffer.push_back(packet_type);
+  buffer.push_back(packet_type);
 }
 
 void UDP_Packet::AppendBoolToBuffer(bool value) {
-  _buffer.push_back(value);
+  buffer.push_back(value);
 }
 
 void UDP_Packet::AppendStringToBuffer(std::string str) {
-  unsigned int current_size = _buffer.size();
-  _buffer.resize(current_size + str.size());
-  std::copy(str.begin(), str.end(), _buffer.begin() + current_size);
-  _buffer.push_back('\0');
+  unsigned int current_size = buffer.size();
+  buffer.resize(current_size + str.size());
+  std::copy(str.begin(), str.end(), buffer.begin() + current_size);
+  buffer.push_back('\0');
 }
 
 // public
 
 const vector<unsigned char> &UDP_Packet::GetPacketContent() {
-  const vector<unsigned char> & buffer_ref = _buffer;
+  const vector<unsigned char> & buffer_ref = buffer;
   return buffer_ref;
 }
 

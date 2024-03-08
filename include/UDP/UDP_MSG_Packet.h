@@ -11,11 +11,11 @@
 
 class UDP_MSG_Packet : public UDP_Packet {
   protected:
-    string _display_name;
-    string _msg_contents;
+    string display_name;
+    string msg_contents;
   public:
-    const string &display_name = _display_name;
-    const string &msg_contents = _msg_contents;
+    const string & GetDislayName() { return display_name; };
+    const string & GetMsgContents() { return msg_contents; };
 
     UDP_MSG_Packet(unsigned short msgId, const string &displayName, const string &msgContents);
     explicit UDP_MSG_Packet(const vector<unsigned char> &new_buffer);

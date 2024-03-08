@@ -19,6 +19,7 @@ struct ArgsClient {
     uint16_t server_port = IPK24CHAT_SERVER_PORT;
     uint32_t udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
     u_int32_t udp_retransmissions= IPK24CHAT_DEFAULT_RETRANSMISSIONS;
+    sockaddr udp_server;
 };
 
 /**
@@ -32,7 +33,17 @@ struct ArgsClient {
  * @param args Client arguments
  * @return socket file descriptor
  */
-int connectClientSocket(const ArgsClient & args);
+int connectClientSocket(ArgsClient & args);
+
+/**
+ * @brief Sets the socket timeout
+ *
+ * Can be use only on UDP socket
+ *
+ * @param args ArgsClient command line arguments
+ * @param sockfd socket file descriptor
+ */
+void setSocketTimeout(const ArgsClient & args, int sockfd);
 
 /**
  * Parses command line arguments and assigns them in

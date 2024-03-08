@@ -7,17 +7,17 @@
 #include "../../include/UDP/UDP_JOIN_Packet.h"
 
 UDP_JOIN_Packet::UDP_JOIN_Packet(unsigned short msgId, const string &channelId, const string &displayName) {
-  _msg_id = msgId;
-  _channel_id = channelId;
-  _display_name = displayName;
+  msg_id = msgId;
+  channel_id = channelId;
+  display_name = displayName;
 }
 
 UDP_JOIN_Packet::UDP_JOIN_Packet(const vector<unsigned char> &new_buffer) {
-  _buffer = new_buffer;
+  buffer = new_buffer;
 }
 
 void UDP_JOIN_Packet::WritePacketContent() {
-  _buffer.clear();
+  buffer.clear();
   AppendTypeToBuffer(Packet::Type::JOIN);
   AppendMsgIdToBuffer(msg_id);
   AppendStringToBuffer(channel_id);
@@ -25,10 +25,10 @@ void UDP_JOIN_Packet::WritePacketContent() {
 }
 
 void UDP_JOIN_Packet::ReadPacketContent() {
-  unsigned int cur_size = _buffer.size();
-  const unsigned char* data = _buffer.data();
+  unsigned int cur_size = buffer.size();
+  const unsigned char* data = buffer.data();
   ReadType(data, cur_size);
-  _msg_id = ReadMsgId(&data, cur_size);
-  _channel_id = ReadChannelId(data, cur_size);
-  _display_name = ReadDisplayName(data, cur_size);
+  msg_id = ReadMsgId(&data, cur_size);
+  channel_id = ReadChannelId(data, cur_size);
+  display_name = ReadDisplayName(data, cur_size);
 }

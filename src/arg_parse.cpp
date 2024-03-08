@@ -15,7 +15,7 @@
 
 using namespace std;
 
-int connectClientSocket(const ArgsClient & args){
+int connectClientSocket(ArgsClient & args){
   int status, sock;
   addrinfo* result, *result_ptr;
   addrinfo hints{.ai_family = AF_INET,
@@ -34,6 +34,7 @@ int connectClientSocket(const ArgsClient & args){
     }
 
     if(connect(sock, result_ptr->ai_addr, result_ptr->ai_addrlen) != -1) {
+      args.udp_server = *result_ptr->ai_addr;
       break; // Success
     }
     close(sock);
@@ -47,6 +48,14 @@ int connectClientSocket(const ArgsClient & args){
   }
 
   return sock;
+}
+
+void setSocketTimeout(const ArgsClient & args, int sockfd){
+  timeval timeout{.tv_sec = 0, .tv_usec = args.udp_timeout};
+  if(setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1){
+    cerr << "Timeout could not be set" << endl;
+    exit(EXIT_FAILURE);
+  }
 }
 
 

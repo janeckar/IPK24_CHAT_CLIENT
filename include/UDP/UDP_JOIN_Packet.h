@@ -11,11 +11,11 @@
 
 class UDP_JOIN_Packet : public UDP_Packet {
   protected:
-    string _channel_id;
-    string _display_name;
+    string channel_id;
+    string display_name;
   public:
-    const string &channel_id = _channel_id;
-    const string &display_name = _display_name;
+    const string & GetChannelId() { return channel_id; };
+    const string & GetDisplayName() { return display_name; }
 
     UDP_JOIN_Packet(unsigned short msgId, const string &channelId, const string &displayName);
     explicit UDP_JOIN_Packet(const vector<unsigned char> &new_buffer);

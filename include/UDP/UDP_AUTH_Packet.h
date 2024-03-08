@@ -11,13 +11,13 @@
 
 class UDP_AUTH_Packet : public UDP_Packet {
   protected:
-    string _username;
-    string _display_name;
-    string _secret;
+    string username;
+    string display_name;
+    string secret;
   public:
-    const string &username = _username;
-    const string &display_name = _display_name;
-    const string &secret = _secret;
+    const string & GetUsername() { return username; };
+    const string & GetDisplayName() { return display_name; };
+    const string & GetSecret() { return secret; };
 
     UDP_AUTH_Packet(unsigned short msgId, const string &userName, const string &displayName, const string &secret);
     explicit UDP_AUTH_Packet(const vector<unsigned char> &new_buffer);

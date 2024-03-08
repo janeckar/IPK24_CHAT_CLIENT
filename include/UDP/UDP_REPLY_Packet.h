@@ -11,13 +11,13 @@
 
 class UDP_REPLY_Packet : public UDP_Packet {
   protected:
-    bool _result = true;
-    unsigned short _ref_msg_id = 0;
-    string _msg_contents;
+    bool result = true;
+    uint16_t ref_msg_id = 0;
+    string msg_contents;
   public:
-    bool &result = _result;
-    unsigned short &ref_msg_id = _ref_msg_id;
-    const string &msg_contents = _msg_contents;
+    bool GetResult() { return result; };
+    uint16_t GetRefMsgId() { return ref_msg_id; };
+    const string & GetMsgContents() { return msg_contents; };
 
     UDP_REPLY_Packet(unsigned short msgId, bool result, unsigned short refMsgId, string &msgContents);
     explicit UDP_REPLY_Packet(const vector<unsigned char> &new_buffer);

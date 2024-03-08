@@ -7,22 +7,22 @@
 #include "../../include/UDP/UDP_BYE_Packet.h"
 
 UDP_BYE_Packet::UDP_BYE_Packet(unsigned short msgId) {
-  _msg_id = msgId;
+  msg_id = msgId;
 }
 
 UDP_BYE_Packet::UDP_BYE_Packet(const vector<unsigned char> &new_buffer) {
-  _buffer = buffer;
+  buffer = buffer;
 }
 
 void UDP_BYE_Packet::WritePacketContent() {
-  _buffer.clear();
+  buffer.clear();
   AppendTypeToBuffer(Packet::Type::BYE);
   AppendMsgIdToBuffer(msg_id);
 }
 
 void UDP_BYE_Packet::ReadPacketContent() {
-  unsigned int cur_size = _buffer.size();
-  const unsigned char* data = _buffer.data();
+  unsigned int cur_size = buffer.size();
+  const unsigned char* data = buffer.data();
   ReadType(data, cur_size);
-  _msg_id = ReadMsgId(&data, cur_size);
+  msg_id = ReadMsgId(&data, cur_size);
 }
