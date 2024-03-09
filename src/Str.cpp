@@ -48,17 +48,17 @@ bool str::isVisibleCharSpace(const char &c) {
 }
 
 bool str::isUsernameOrChannelId(const std::string &text) {
-  return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
+  return !text.empty() && text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
 }
 
 bool str::isSecret(const std::string &text) {
-  return text.size() <= SECRET_MAXLENGTH && consistsOf(text, isAlphaNumHyphen);
+  return !text.empty() && text.size() <= SECRET_MAXLENGTH && consistsOf(text, isAlphaNumHyphen) && !text.empty();
 }
 
 bool str::isDisplayName(const std::string &text) {
-  return text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isVisibleChar);
+  return !text.empty() && text.size() <= USERNAME_DISPLAYNAME_CHANNELID_MAXLENGTH && consistsOf(text, isVisibleChar);
 }
 
 bool str::isMsgContent(const std::string &text) {
-  return text.size() <= MESSAGE_CONTENT_MAXLENGTH && consistsOf(text, isVisibleCharSpace);
+  return !text.empty() && text.size() <= MESSAGE_CONTENT_MAXLENGTH && consistsOf(text, isVisibleCharSpace);
 }

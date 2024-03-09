@@ -11,7 +11,7 @@ UDP_AUTH_Packet::UDP_AUTH_Packet(unsigned short msgId, const std::string &userNa
   msg_id = msgId;
   username = userName;
   display_name = displayName;
-  secret = secret;
+  this->secret = secret;
 }
 
 UDP_AUTH_Packet::UDP_AUTH_Packet(const vector<unsigned char> &new_buffer) {

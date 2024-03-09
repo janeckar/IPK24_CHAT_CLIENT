@@ -8,6 +8,7 @@
 #define IPK24_CHAT_CLIENT_ARG_PARSE_H
 
 #include <sys/socket.h>
+#include <string>
 
 const uint16_t IPK24CHAT_SERVER_PORT = 4567;
 const uint32_t IPK24CHAT_DEFAULT_TIMEOUT = 250; // ms

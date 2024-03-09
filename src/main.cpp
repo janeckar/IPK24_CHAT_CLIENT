@@ -27,8 +27,8 @@ int main(int argc, char *argv[]) {
   UDP_MSG_Packet packet(9, "Temeraire", "Welcome in our intro");
   packet.PrintPacket();
   cout << "Type: " << Packet::type_str.at(Packet::Type::MSG) << " id: "
-       << packet.msg_id << " name: " << packet.display_name << " msg: "
-       << packet.msg_contents << endl;
+       << packet.GetMsgId() << " name: " << packet.GetDislayName() << " msg: "
+       << packet.GetMsgContents() << endl;
   packet.WritePacketContent();
 
 
