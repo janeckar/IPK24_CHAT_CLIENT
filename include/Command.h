@@ -39,11 +39,16 @@ class Command {
         std::string msg;
     };
 
-    std::variant<AUTH, JOIN, RENAME, MSG> GetCmdArgs() { return cmdArgs; };
+    AUTH GetAuthArgs();
+    JOIN GetJoinArgs();
+    RENAME GetRenameArgs();
+    MSG GetMsgArgs();
+
     Type GetCommandType() { return type; };
 
     Command();
     void ReadCommand(const std::string & command);
+    static void PrintCommandHelp();
 
   private:
     Type type;
@@ -51,6 +56,8 @@ class Command {
     std::variant<AUTH, JOIN, RENAME, MSG> cmdArgs;
 
     void ParseAuthArguments(const std::string & arguments);
+    void ParseJoinArguments(const std::string & arguments);
+    void ParseRenameArguments(const std::string & arguments);
 };
 
 Command WaitForCommand();

@@ -28,3 +28,14 @@ void output::printReply(bool result, const std::string &reason) {
     cerr << "Failure: " << reason << endl;
   }
 }
+
+void output::printCommandHelp(){
+  cout << "========================================================================================" << endl
+       << "Commands are prefixed with '/' and all fields in {} cannot contain spaces." << endl
+       << "/auth {Username} {Secret} {DisplayName} ... authorize user, sets displayName " << endl
+       << "   and joins user to default channel" << endl
+       << "/join  {ChannelID} ........................ connects to specific channel" << endl
+       << "/rename {DisplayName} ..................... locally changes user name which is displayed" << endl
+       << "/help ..................................... prints this help" << endl
+       << "========================================================================================" << endl;
+}

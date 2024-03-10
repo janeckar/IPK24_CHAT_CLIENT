@@ -8,8 +8,45 @@
 #include <sstream>
 #include "../include/Command.h"
 #include "../include/Str.h"
+#include "../include/Output.h"
 
 using namespace std;
+
+Command::AUTH Command::GetAuthArgs() {
+   auto ptr = std::get_if<AUTH>(&cmdArgs);
+   if(ptr != nullptr){
+     return *ptr;
+   } else {
+     throw std::logic_error("Command has not the AUTH Command arguments.");
+   }
+}
+
+Command::JOIN Command::GetJoinArgs() {
+  auto ptr = std::get_if<JOIN>(&cmdArgs);
+  if(ptr != nullptr){
+    return *ptr;
+  } else {
+    throw std::logic_error("Command has not the JOIN Command arguments.");
+  }
+}
+
+Command::RENAME Command::GetRenameArgs() {
+  auto ptr = std::get_if<RENAME>(&cmdArgs);
+  if(ptr != nullptr){
+    return *ptr;
+  } else {
+    throw std::logic_error("Command has not the RENAME Command arguments.");
+  }
+}
+
+Command::MSG Command::GetMsgArgs() {
+  auto ptr = std::get_if<MSG>(&cmdArgs);
+  if(ptr != nullptr){
+    return *ptr;
+  } else {
+    throw std::logic_error("Command has not the MSG Command arguments.");
+  }
+}
 
 Command::Command() : type(C_UNKNOWN) {};
 
@@ -27,11 +64,11 @@ void Command::ReadCommand(const std::string & command) {
       if(cmd_word == "auth"){
         ParseAuthArguments(arguments);
       } else if (cmd_word == "join"){
-        //TODO
+        ParseJoinArguments(arguments);
       } else if (cmd_word == "rename"){
-        //TODO
+        ParseRenameArguments(arguments);
       } else {
-        // TODO print help
+        type = C_HELP;
       }
     } else{ // message to be sent
       type = C_MSG;
@@ -60,10 +97,47 @@ void Command::ParseAuthArguments(const string & arguments){
   }
 }
 
+void Command::ParseJoinArguments(const std::string &arguments) {
+  type = C_JOIN;
+  stringstream arg_stream{arguments};
+  JOIN join;
+  arg_stream >> join.channelId;
+  cmdArgs = join;
+
+  if(!str::isUsernameOrChannelId(join.channelId)
+    || arg_stream.good()){
+    type = C_UNKNOWN;
+  }
+}
+
+void Command::ParseRenameArguments(const std::string &arguments) {
+  type = C_RENAME;
+  stringstream arg_stream{arguments};
+  RENAME rename;
+  arg_stream >> rename.displayName;
+  cmdArgs = rename;
+
+  if(!str::isDisplayName(rename.displayName)
+    || arg_stream.good()){
+    type = C_UNKNOWN;
+  }
+}
+
+void Command::PrintCommandHelp() {
+  output::printCommandHelp();
+}
+
 Command WaitForCommand(){
   string str_command;
   Command cmd;
-  getline(cin, str_command, '\n');
-  cmd.ReadCommand(str_command);
-  cmd.GetCommandType()
+  do {
+    getline(cin, str_command, '\n');
+    cmd.ReadCommand(str_command);
+    auto cmdtype = cmd.GetCommandType();
+    if (cmdtype == Command::C_UNKNOWN || cmdtype == Command::C_HELP) {
+      Command::PrintCommandHelp();
+      continue;
+    }
+    return cmd;
+  } while (true);
 }

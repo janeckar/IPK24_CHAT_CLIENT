@@ -13,6 +13,7 @@ namespace output {
   void printError(const std::string &messageContent);
   void printMessage(const std::string &displayName, const std::string &messageContent);
   void printReply(bool result, const std::string &reason);
+  void printCommandHelp();
 }
 
 
