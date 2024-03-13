@@ -29,6 +29,7 @@ class UDP_Session {
     };
   private:
     uint16_t msgId = 0;
+    uint16_t lastReceivedMsgID = 0;
     string displayName;
     State state = start;
 
@@ -38,11 +39,14 @@ class UDP_Session {
   public:
     UDP_Session();
     State GetState() { return state; };
+    uint16_t GetLastReceivedMsgID() { return lastReceivedMsgID; };
+    void SetLastReceivedMsgID(uint16_t receivedMsgID) { lastReceivedMsgID = receivedMsgID; };
     unique_ptr<UDP_AUTH_Packet> CreateAuthPacket(const string & username, const string & display_name, const string & secret);
     unique_ptr<UDP_JOIN_Packet> CreateJoinPacket(const string & channelID);
     unique_ptr<UDP_MSG_Packet> CreateMsgPacket(const string & msg);
     unique_ptr<UDP_ERR_Packet> CreateErrPacket(const string & errmsg);
     unique_ptr<UDP_BYE_Packet> CreateByePacket();
+    unique_ptr<UDP_CONFIRM_Packet> CreateConfirmPacket(uint16_t refMsgId);
     void ChangeDisplayName(const string & display_name);
     void ChangeState(State next_state);
 

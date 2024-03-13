@@ -20,7 +20,41 @@ void UDP_Session::HandleSessionStart(Command cmd, UDP_Transmission & transmissio
   Command::AUTH auth_args = cmd.GetAuthArgs();
   auto auth = CreateAuthPacket(auth_args.username, auth_args.displayName, auth_args.secret);
   // send packet auth
-  transmission.SendPacket(auth->GetBuffer());
+  int tries = transmission.GetUdpRetransmissions(); // needs to be inside of transmission
+  while( tries < 0) {
+    transmission.SendPacket(auth->GetBuffer());
+    tries--;
+    if (!transmission.ReceivePacket()) {
+      continue;
+    }
+    try {
+      auto packet = ReadIncomingPacket(transmission.GetBuffer());
+      if(auto confirmPacket = dynamic_cast<UDP_CONFIRM_Packet*>(packet.get())){
+        if(confirmPacket->GetMsgId() != auth->GetMsgId()){
+          auto errorPacket = CreateErrPacket("Packet CONFIRM has different refMsgId.");
+          transmission.SendPacket(errorPacket->GetBuffer());
+        }
+        if(!transmission.ReceivePacketCheckSrcPort()){
+          continue;
+        }
+        packet = ReadIncomingPacket(transmission.GetBuffer());
+        if(auto replyPacket = dynamic_cast<UDP_REPLY_Packet*>(packet.get())){
+          auto confPacket = CreateConfirmPacket(replyPacket->GetMsgId());
+          transmission.SendPacket(confPacket->GetBuffer()); // TODO verify that the reply is for the right auth packet
+          SetLastReceivedMsgID(replyPacket->GetMsgId());
+          if(replyPacket->GetResult()){
+            state = State::authorized;
+          }
+          break;
+        }
+      } else if(auto ReplyPacket = dynamic_cast<UDP_REPLY_Packet*>(packet.get())){
+
+      }
+    } catch (const std::logic_error & e){
+      output::dbgError(e.what());
+      continue;
+    }
+  }
   // receive packet confirmation and reply can be positive and negative
 }
 
@@ -70,6 +104,12 @@ unique_ptr<UDP_BYE_Packet> UDP_Session::CreateByePacket() {
   bye_packet->WritePacketContent();
   msgId++;
   return bye_packet;
+}
+
+unique_ptr<UDP_CONFIRM_Packet> UDP_Session::CreateConfirmPacket(uint16_t refMsgId) {
+  auto confirmPacket = make_unique<UDP_CONFIRM_Packet>(refMsgId);
+  confirmPacket->WritePacketContent();
+  return confirmPacket;
 }
 
 void UDP_Session::ChangeDisplayName(const std::string &display_name) {

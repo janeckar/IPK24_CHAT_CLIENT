@@ -23,13 +23,17 @@ class UDP_Transmission {
   private:
     vector<unsigned char> buffer;
     struct sockaddr_in server;
-    u_int32_t udp_retransmissions;
+    u_int32_t udpRetransmissions;
     int sockfd;
   public:
     UDP_Transmission(const ArgsClient & args, int sock_fd);
+    vector<unsigned char> GetBuffer() { return buffer; };
+    u_int16_t GetUdpRetransmissions() { return udpRetransmissions; };
     void SendPacket(const vector<unsigned char> & buffer);
     bool ReceivePacket();
     bool ReceivePacketCheckSrcPort();
+    bool TryReceivePacket();
+    bool TryReceivePacketCheckSrcPort();
 };
 
 

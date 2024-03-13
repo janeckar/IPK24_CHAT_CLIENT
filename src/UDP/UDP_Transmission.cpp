@@ -15,7 +15,7 @@
 UDP_Transmission::UDP_Transmission(const ArgsClient & args, int sock_fd) {
   this->sockfd = sock_fd;
   this->server = args.server;
-  this->udp_retransmissions = args.udp_retransmissions;
+  this->udpRetransmissions = args.udp_retransmissions;
   buffer.reserve(MAX_PACKET_LENGHT);
 }
 
@@ -54,3 +54,4 @@ bool UDP_Transmission::ReceivePacketCheckSrcPort() {
   buffer.resize(packet_length);
   return true;
 }
+
