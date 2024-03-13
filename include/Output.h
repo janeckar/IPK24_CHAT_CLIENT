@@ -8,13 +8,15 @@
 #define IPK24_CHAT_CLIENT_OUTPUT_H
 
 
+
 namespace output {
-  void printIncomingError(const std::string &displayName, const std::string &messageContent);
-  void printError(const std::string &messageContent);
-  void printMessage(const std::string &displayName, const std::string &messageContent);
-  void printReply(bool result, const std::string &reason);
+  void printIncomingError(const std::string & displayName, const std::string & messageContent);
+  void printInternalError(const std::string & errorMsg);
+  void printMessage(const std::string & displayName, const std::string & messageContent);
+  void printReply(bool result, const std::string & reason);
   void printCommandHelp();
   void exitError(const std::string & error);
+  void dbgError(const std::string & error);
 }
 
 

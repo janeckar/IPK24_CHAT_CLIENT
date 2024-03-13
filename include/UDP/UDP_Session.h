@@ -45,6 +45,14 @@ class UDP_Session {
     unique_ptr<UDP_BYE_Packet> CreateByePacket();
     void ChangeDisplayName(const string & display_name);
     void ChangeState(State next_state);
+
+    /**
+     * @brief Reads from buffer and returns packet class.
+     * @param buffer with written packet content
+     * @return unique ptr to UDP_Packet which is some of the derived classes
+     * @throws std::logic_error exception when
+     * it is in not a good format
+     */
     static std::unique_ptr<UDP_Packet> ReadIncomingPacket(const vector<unsigned char> & buffer);
     static void Start(ArgsClient args, int sockfd);
     static void PrintReceivedPacket(const vector<unsigned char> & buff);

@@ -116,8 +116,14 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   setSocketTimeout(args, sockfd);
   UDP_Transmission transmission(args, sockfd);
   UDP_Session session;
+  Command cmd;
   while(true) {
-    Command cmd = WaitForCommand(session.GetState());
+    cmd = WaitForCommand(session.GetState());
+    if(cmd.GetType() == Command::C_RENAME) { // Handle rename command
+      auto renameArgs = cmd.GetRenameArgs();
+      session.displayName = renameArgs.displayName;
+      continue;
+    }
     switch (session.GetState()) {
       case start:
         session.HandleSessionStart(cmd, transmission);
@@ -133,7 +139,12 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
 }
 
 void UDP_Session::PrintReceivedPacket(const vector<unsigned char> & buff) {
-  auto receive_packet = ReadIncomingPacket(buff);
+  unique_ptr<UDP_Packet> receive_packet;
+  try {
+    receive_packet = ReadIncomingPacket(buff);
+  } catch (const std::logic_error & e){
+    output::dbgError("Incoming Packet, " + string(e.what()));
+  }
   if(auto replyPacket = dynamic_cast<UDP_REPLY_Packet*>(receive_packet.get())){
     replyPacket->PrintPacket();
   } else if(auto msgPacket = dynamic_cast<UDP_MSG_Packet*>(receive_packet.get())){

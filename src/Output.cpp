@@ -9,8 +9,10 @@
 
 using namespace std;
 
-void output::printError(const std::string &messageContent) {
-  cerr << "ERROR: " << messageContent << endl;
+const bool debug = false; // TODO before release set to false
+
+void output::printInternalError(const std::string &errorMsg) {
+  cerr << "ERROR: " << errorMsg << endl;
 }
 
 void output::printIncomingError(const std::string &displayName, const std::string &messageContent) {
@@ -43,4 +45,10 @@ void output::printCommandHelp(){
 void output::exitError(const std::string & error){
   cerr << error << endl;
   exit(EXIT_FAILURE);
+}
+
+void output::dbgError(const std::string &error) {
+  if(debug) {
+    cerr << "Debug: " << error << endl;
+  }
 }

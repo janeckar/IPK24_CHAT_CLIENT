@@ -131,9 +131,14 @@ Command WaitForCommand(UDP_Session::State cur_state){
     getline(cin, str_command, '\n');
     cmd.ReadCommand(str_command);
     auto cmdtype = cmd.GetType();
-    if ((cmdtype == Command::C_UNKNOWN || cmdtype == Command::C_HELP)
-       || (cmdtype != Command::C_AUTH && cur_state == UDP_Session::start)) {
+    if (cmdtype == Command::C_HELP) {
       Command::PrintCommandHelp();
+      continue;
+    } else if (cmdtype == Command::C_UNKNOWN){
+      output::printInternalError("Try to type '/help' for supported Commands.");
+      continue;
+    } else if ((cmdtype != Command::C_RENAME) && cur_state == UDP_Session::start){
+      output::printInternalError("First authorize with use of '/auth' command. For additional help '/help'.");
       continue;
     }
     return cmd;
