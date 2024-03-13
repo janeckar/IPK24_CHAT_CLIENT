@@ -12,19 +12,20 @@
 #include <getopt.h>
 #include "../include/arg_parse.h"
 #include "../include/Str.h"
+#include "../include/Output.h"
 
 using namespace std;
 
 int connectClientSocket(ArgsClient & args){
-  int status, sock;
+  int sock;
   addrinfo* result, *result_ptr;
   addrinfo hints{.ai_family = AF_INET,
                  .ai_socktype = args.socketType};
-  string str_server_port = to_string(args.server_port);
-  int s = getaddrinfo(args.hostname_ipaddress.c_str(), str_server_port.c_str(), &hints, &result);
-  if(s != 0){
-    cerr << "getaddrinfo: " << gai_strerror(s) << endl;
-    exit(EXIT_FAILURE);
+  string str_server_port = to_string(ntohs(args.server.sin_port));
+  int status = getaddrinfo(args.hostname_ipaddress.c_str(), str_server_port.c_str(), &hints, &result);
+  if(status != 0){
+    string err = "getaddrinfo: " + string(gai_strerror(status));
+    output::exitError(err);
   }
 
   for(result_ptr = result; result_ptr != nullptr; result_ptr = result_ptr->ai_next){
@@ -34,7 +35,7 @@ int connectClientSocket(ArgsClient & args){
     }
 
     if(connect(sock, result_ptr->ai_addr, result_ptr->ai_addrlen) != -1) {
-      args.udp_server = *result_ptr->ai_addr;
+      args.server.sin_addr.s_addr = *reinterpret_cast<in_addr_t*>(result_ptr->ai_addr);
       break; // Success
     }
     close(sock);
@@ -43,8 +44,7 @@ int connectClientSocket(ArgsClient & args){
   freeaddrinfo(result);
 
   if(result_ptr == nullptr){
-    cerr << "Could not connect." << endl;
-    exit(EXIT_FAILURE);
+    output::exitError("Could not connect.");
   }
 
   return sock;
@@ -53,8 +53,7 @@ int connectClientSocket(ArgsClient & args){
 void setSocketTimeout(const ArgsClient & args, int sockfd){
   timeval timeout{.tv_sec = 0, .tv_usec = args.udp_timeout};
   if(setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1){
-    cerr << "Timeout could not be set" << endl;
-    exit(EXIT_FAILURE);
+    output::exitError("Timeout could not be set");
   }
 }
 
@@ -75,15 +74,14 @@ ArgsClient parse_args(int argc, char *argv[]){
           args.socketType = SOCK_DGRAM;
         }
         else{
-          cerr << "Invalid transport protocol" << endl;
-          exit(EXIT_FAILURE);
+          output::exitError("Invalid transport protocol");
         }
         break;
       case 's':
         args.hostname_ipaddress = optarg;
         break;
       case 'p':
-        args.server_port = stoi(optarg);
+        args.server.sin_port = htons(stoi(optarg));
         break;
       case 'd':
         args.udp_timeout = stoi(optarg);
@@ -103,13 +101,13 @@ ArgsClient parse_args(int argc, char *argv[]){
         std::cout << "  -h               Prints program help output and exits" << std::endl;
         exit(EXIT_SUCCESS);
       default:
-        std::cerr << "Usage: " << argv[0] << " -t <protocol> -s <address> [-p <port>] [-d <timeout>] [-r <retries>] [-h]" << std::endl;
-        exit(EXIT_FAILURE);
+        string err = "Usage: " + string(argv[0]) + " -t <protocol> -s <address> [-p <port>] [-d <timeout>] [-r <retries>] [-h]";
+        output::exitError(err);
+
     }
   }
   if(args.hostname_ipaddress.empty()){
-    cerr << "No hostname or ipaddress was given." << endl;
-    exit(EXIT_FAILURE);
+    output::exitError("No hostname or ipaddress was given.");
   }
   return args;
 }

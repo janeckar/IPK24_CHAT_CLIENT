@@ -9,6 +9,35 @@
 using namespace std;
 
 int main(int argc, char *argv[]) {
+  string hello = "helloworld";
+  vector<unsigned char> buff;
+  buff.resize(10);
+  std::copy(hello.begin(), hello.end(), buff.begin());
+  buff.push_back('\0');
+  unsigned char* buffptr = buff.data();
+  cout << buffptr;
+  buff.resize(16);
+  buff.clear();
+  buff.resize(10);
+  cout << buffptr << " " << buff.size() << endl;
+
+  string str;
+  str.reserve(10);
+  str.resize(10);
+  str.append("s");
+  cout << str << "/" << endl;
+  str.clear();
+  str = "helloWorld";
+  cout << str << "/" << endl;
+  str.resize(5);
+  cout << str << "/" << endl;
+
+
+
+
+
+
+  // main body
   ArgsClient args;
   args = parse_args(argc, argv);
   int sock = connectClientSocket(args);
@@ -37,7 +66,7 @@ int main(int argc, char *argv[]) {
   // For example:
   std::cout << "Transport protocol: " << args.socketType << std::endl;
   std::cout << "Server address: " << args.hostname_ipaddress << std::endl;
-  std::cout << "Server port: " << args.server_port << std::endl;
+  std::cout << "Server port: " << ntohs(args.server.sin_port) << std::endl;
   std::cout << "UDP timeout: " << args.udp_timeout << std::endl;
   std::cout << "UDP retransmissions: " << args.udp_retransmissions << std::endl;
 

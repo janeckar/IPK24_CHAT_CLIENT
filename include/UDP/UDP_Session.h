@@ -7,14 +7,47 @@
 #ifndef IPK24_CHAT_CLIENT_UDP_SESSION_H
 #define IPK24_CHAT_CLIENT_UDP_SESSION_H
 
+#include <memory>
 #include "../arg_parse.h"
+#include "../UDP/UDP_AUTH_Packet.h"
+#include "../UDP/UDP_JOIN_Packet.h"
+#include "../UDP/UDP_CONFIRM_Packet.h"
+#include "../UDP/UDP_BYE_Packet.h"
+#include "../UDP/UDP_ERR_Packet.h"
+#include "../UDP/UDP_MSG_Packet.h"
+#include "../UDP/UDP_REPLY_Packet.h"
+#include "../UDP/UDP_Transmission.h"
+
+class Command;
 
 class UDP_Session {
+  public:
+    enum State{
+        start = 0,
+        authorized  = 1,
+        error  = 2,
+    };
   private:
     uint16_t msgId = 0;
+    string displayName;
+    State state = start;
+
+    void HandleSessionStart(Command cmd, UDP_Transmission & transmission);
+    void HandleSessionAuthorized(Command cmd, UDP_Transmission & transmission);
+    void HandleSessionError(Command cmd, UDP_Transmission & transmission);
   public:
-    UDP_Session(ArgsClient args);
+    UDP_Session();
+    State GetState() { return state; };
+    unique_ptr<UDP_AUTH_Packet> CreateAuthPacket(const string & username, const string & display_name, const string & secret);
+    unique_ptr<UDP_JOIN_Packet> CreateJoinPacket(const string & channelID);
+    unique_ptr<UDP_MSG_Packet> CreateMsgPacket(const string & msg);
+    unique_ptr<UDP_ERR_Packet> CreateErrPacket(const string & errmsg);
+    unique_ptr<UDP_BYE_Packet> CreateByePacket();
+    void ChangeDisplayName(const string & display_name);
+    void ChangeState(State next_state);
+    static std::unique_ptr<UDP_Packet> ReadIncomingPacket(const vector<unsigned char> & buffer);
     static void Start(ArgsClient args, int sockfd);
+    static void PrintReceivedPacket(const vector<unsigned char> & buff);
 };
 
 

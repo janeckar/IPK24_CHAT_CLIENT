@@ -39,3 +39,8 @@ void output::printCommandHelp(){
        << "/help ..................................... prints this help" << endl
        << "========================================================================================" << endl;
 }
+
+void output::exitError(const std::string & error){
+  cerr << error << endl;
+  exit(EXIT_FAILURE);
+}

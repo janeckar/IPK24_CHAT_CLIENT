@@ -25,3 +25,15 @@ const map<const string, Packet::Type> Packet::str_type = {
     {"ERR", Packet::Type::ERR},
     {"BYE", Packet::Type::BYE}
 };
+
+void Packet::WritePacketContent() {
+  throw std::logic_error("WritePacketContent method is unimplemented!");
+}
+
+void Packet::ReadPacketContent() {
+  throw std::logic_error("ReadPacketContent method is unimplemented!");
+}
+
+void Packet::PrintPacket(){
+  throw std::logic_error("Print method is unimplemented!");
+}

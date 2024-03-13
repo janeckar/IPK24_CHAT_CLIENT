@@ -60,7 +60,7 @@ void Command::ReadCommand(const std::string & command) {
     if(c == '/'){
       cmd_stream >> cmd_word;
       cmd_word = str::toLower(cmd_word);
-      arguments = cmd_stream.str();
+      getline(cmd_stream, arguments);
       if(cmd_word == "auth"){
         ParseAuthArguments(arguments);
       } else if (cmd_word == "join"){
@@ -91,8 +91,7 @@ void Command::ParseAuthArguments(const string & arguments){
 
   if(!str::isUsernameOrChannelId(auth.username)
     || !str::isSecret(auth.secret)
-    || !str::isDisplayName(auth.displayName)
-    || arg_stream.good()){
+    || !str::isDisplayName(auth.displayName)){
     type = C_UNKNOWN;
   }
 }
@@ -104,8 +103,7 @@ void Command::ParseJoinArguments(const std::string &arguments) {
   arg_stream >> join.channelId;
   cmdArgs = join;
 
-  if(!str::isUsernameOrChannelId(join.channelId)
-    || arg_stream.good()){
+  if(!str::isUsernameOrChannelId(join.channelId)){
     type = C_UNKNOWN;
   }
 }
@@ -117,8 +115,7 @@ void Command::ParseRenameArguments(const std::string &arguments) {
   arg_stream >> rename.displayName;
   cmdArgs = rename;
 
-  if(!str::isDisplayName(rename.displayName)
-    || arg_stream.good()){
+  if(!str::isDisplayName(rename.displayName)){
     type = C_UNKNOWN;
   }
 }
@@ -127,14 +124,15 @@ void Command::PrintCommandHelp() {
   output::printCommandHelp();
 }
 
-Command WaitForCommand(){
+Command WaitForCommand(UDP_Session::State cur_state){
   string str_command;
   Command cmd;
   do {
     getline(cin, str_command, '\n');
     cmd.ReadCommand(str_command);
-    auto cmdtype = cmd.GetCommandType();
-    if (cmdtype == Command::C_UNKNOWN || cmdtype == Command::C_HELP) {
+    auto cmdtype = cmd.GetType();
+    if ((cmdtype == Command::C_UNKNOWN || cmdtype == Command::C_HELP)
+       || (cmdtype != Command::C_AUTH && cur_state == UDP_Session::start)) {
       Command::PrintCommandHelp();
       continue;
     }

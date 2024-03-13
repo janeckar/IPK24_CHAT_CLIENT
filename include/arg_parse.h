@@ -7,6 +7,8 @@
 #ifndef IPK24_CHAT_CLIENT_ARG_PARSE_H
 #define IPK24_CHAT_CLIENT_ARG_PARSE_H
 
+#include <unistd.h>
+#include <arpa/inet.h>
 #include <sys/socket.h>
 #include <string>
 
@@ -15,12 +17,11 @@ const uint32_t IPK24CHAT_DEFAULT_TIMEOUT = 250; // ms
 const uint32_t IPK24CHAT_DEFAULT_RETRANSMISSIONS = 3;
 
 struct ArgsClient {
+    struct sockaddr_in server = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
     __socket_type socketType = SOCK_STREAM;
     std::string hostname_ipaddress;
-    uint16_t server_port = IPK24CHAT_SERVER_PORT;
     uint32_t udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
     u_int32_t udp_retransmissions= IPK24CHAT_DEFAULT_RETRANSMISSIONS;
-    sockaddr udp_server;
 };
 
 /**

@@ -14,6 +14,7 @@ namespace output {
   void printMessage(const std::string &displayName, const std::string &messageContent);
   void printReply(bool result, const std::string &reason);
   void printCommandHelp();
+  void exitError(const std::string & error);
 }
 
 

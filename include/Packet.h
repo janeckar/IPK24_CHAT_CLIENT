@@ -30,11 +30,10 @@ class Packet{
     };
     static const map<Type, const string> type_str;
     static const map<const string, Type> str_type;
-    // Type type = CONFIRM;
 
-    virtual void WritePacketContent() = 0;
-    virtual void ReadPacketContent() = 0;
-    virtual void PrintPacket() = 0;
+    virtual void WritePacketContent();
+    virtual void ReadPacketContent();
+    virtual void PrintPacket();
 };
 
 #endif //IPK24_CHAT_CLIENT_PACKET_H

@@ -9,6 +9,7 @@
 
 #include <string>
 #include <variant>
+#include "UDP/UDP_Session.h"
 
 class Command {
   public:
@@ -44,7 +45,7 @@ class Command {
     RENAME GetRenameArgs();
     MSG GetMsgArgs();
 
-    Type GetCommandType() { return type; };
+    Type GetType() { return type; };
 
     Command();
     void ReadCommand(const std::string & command);
@@ -60,6 +61,11 @@ class Command {
     void ParseRenameArguments(const std::string & arguments);
 };
 
-Command WaitForCommand();
+/**
+ * Waits for commands from stdin from user if the command is help or unknown
+ * it prints help.
+ * @return 4 possible types of commands (C_AUTH, C_JOIN, C_RENAME, C_MSG)
+ */
+Command WaitForCommand(UDP_Session::State cur_state);
 
 #endif //IPK24_CHAT_CLIENT_COMMAND_H
