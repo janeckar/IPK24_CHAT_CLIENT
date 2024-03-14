@@ -38,6 +38,7 @@ class UDP_Packet : public Packet {
 
     const vector<unsigned char> &GetPacketContent();
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);
+    Packet::Type GetPacketType() override;
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_PACKET_H

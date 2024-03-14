@@ -27,13 +27,17 @@ const map<const string, Packet::Type> Packet::str_type = {
 };
 
 void Packet::WritePacketContent() {
-  throw std::logic_error("WritePacketContent method is unimplemented!");
+  throw std::logic_error("WritePacketContent method is not implemented!");
 }
 
 void Packet::ReadPacketContent() {
-  throw std::logic_error("ReadPacketContent method is unimplemented!");
+  throw std::logic_error("ReadPacketContent method is not implemented!");
+}
+
+Packet::Type Packet::GetPacketType() {
+  throw std::logic_error("GetPacketType method is not implemented!");
 }
 
 void Packet::PrintPacket(){
-  throw std::logic_error("Print method is unimplemented!");
+  throw std::logic_error("Print method is not implemented!");
 }

@@ -27,6 +27,10 @@ void UDP_AUTH_Packet::WritePacketContent() {
   AppendStringToBuffer(secret);
 }
 
+Packet::Type UDP_AUTH_Packet::GetPacketType() {
+  return Packet::Type::AUTH;
+}
+
 void UDP_AUTH_Packet::ReadPacketContent() {
   unsigned int cur_size = buffer.size();
   const unsigned char* data = buffer.data();

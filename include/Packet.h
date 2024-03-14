@@ -33,6 +33,7 @@ class Packet{
 
     virtual void WritePacketContent();
     virtual void ReadPacketContent();
+    virtual Type GetPacketType();
     virtual void PrintPacket();
 };
 

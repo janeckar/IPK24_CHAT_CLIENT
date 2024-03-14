@@ -32,3 +32,7 @@ void UDP_JOIN_Packet::ReadPacketContent() {
   channel_id = ReadChannelId(data, cur_size);
   display_name = ReadDisplayName(data, cur_size);
 }
+
+Packet::Type UDP_JOIN_Packet::GetPacketType() {
+  return Packet::Type::JOIN;
+}

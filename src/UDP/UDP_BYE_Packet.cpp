@@ -20,6 +20,10 @@ void UDP_BYE_Packet::WritePacketContent() {
   AppendMsgIdToBuffer(msg_id);
 }
 
+Packet::Type UDP_BYE_Packet::GetPacketType() {
+  return Packet::Type::BYE;
+}
+
 void UDP_BYE_Packet::ReadPacketContent() {
   unsigned int cur_size = buffer.size();
   const unsigned char* data = buffer.data();

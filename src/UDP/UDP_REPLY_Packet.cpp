@@ -40,6 +40,10 @@ void UDP_REPLY_Packet::ReadPacketContent() {
   msg_contents = ReadMsgContents(data, cur_size);
 }
 
+Packet::Type UDP_REPLY_Packet::GetPacketType() {
+  return Packet::Type::REPLY;
+}
+
 void UDP_REPLY_Packet::PrintPacket() {
   output::printReply(result, msg_contents);
 }

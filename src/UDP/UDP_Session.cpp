@@ -21,38 +21,61 @@ void UDP_Session::HandleSessionStart(Command cmd, UDP_Transmission & transmissio
   auto auth = CreateAuthPacket(auth_args.username, auth_args.displayName, auth_args.secret);
   // send packet auth
   int tries = transmission.GetUdpRetransmissions(); // needs to be inside of transmission
-  while( tries < 0) {
+  while(tries < 0 && state == State::start) {
     transmission.SendPacket(auth->GetBuffer());
     tries--;
-    if (!transmission.ReceivePacket()) {
-      continue;
-    }
-    try {
-      auto packet = ReadIncomingPacket(transmission.GetBuffer());
-      if(auto confirmPacket = dynamic_cast<UDP_CONFIRM_Packet*>(packet.get())){
-        if(confirmPacket->GetMsgId() != auth->GetMsgId()){
-          auto errorPacket = CreateErrPacket("Packet CONFIRM has different refMsgId.");
-          transmission.SendPacket(errorPacket->GetBuffer());
+    for (int order = 0; order < 2; order++) {
+      if (order == 0 && !transmission.ReceivePacket()) {
+        break;
+      } else if (order == 1 && !transmission.ReceivePacketCheckSrcPort()){
+        break;
+      }
+      try {
+        // checking received packets
+        auto packet = ReadIncomingPacket(transmission.GetBuffer());
+        if (packet->GetPacketType() != Packet::Type::CONFIRM) {
+          if(lastReceivedMsgID < packet->GetMsgId()){ // TODO maybe i should even handle cases when the number is bigger two times or let it be like it will suit the server
+            SetLastReceivedMsgID(packet->GetMsgId());
+          }
+          auto confPacket = CreateConfirmPacket(packet->GetMsgId());
+          transmission.SendPacket(confPacket->GetBuffer());
         }
-        if(!transmission.ReceivePacketCheckSrcPort()){
-          continue;
-        }
-        packet = ReadIncomingPacket(transmission.GetBuffer());
-        if(auto replyPacket = dynamic_cast<UDP_REPLY_Packet*>(packet.get())){
-          auto confPacket = CreateConfirmPacket(replyPacket->GetMsgId());
-          transmission.SendPacket(confPacket->GetBuffer()); // TODO verify that the reply is for the right auth packet
-          SetLastReceivedMsgID(replyPacket->GetMsgId());
-          if(replyPacket->GetResult()){
+        if (auto confirmPacket = dynamic_cast<UDP_CONFIRM_Packet *>(packet.get())) {
+          if (confirmPacket->GetMsgId() != auth->GetMsgId()) {
+            auto errorPacket = CreateErrPacket("Packet CONFIRM has different refMsgId.");
+            transmission.SendPacket(errorPacket->GetBuffer());
+          }
+//          if (!transmission.ReceivePacketCheckSrcPort()) {
+//            continue;
+//          }
+//          packet = ReadIncomingPacket(transmission.GetBuffer());
+//          if (auto replyPacket = dynamic_cast<UDP_REPLY_Packet *>(packet.get())) {
+//            auto confPacket = CreateConfirmPacket(replyPacket->GetMsgId());
+//            transmission.SendPacket(confPacket->GetBuffer()); // TODO verify that the reply is for the right auth packet
+//            SetLastReceivedMsgID(replyPacket->GetMsgId());
+//            if (replyPacket->GetResult()) {
+//              state = State::authorized;
+//            }
+//            break;
+//          }
+        } else if (auto replyPacket = dynamic_cast<UDP_REPLY_Packet *>(packet.get())) {
+//          auto confPacket = CreateConfirmPacket(replyPacket->GetMsgId());
+//          transmission.SendPacket(confPacket->GetBuffer()); // TODO verify that the reply is for the right auth packet
+//          SetLastReceivedMsgID(replyPacket->GetMsgId());
+          if (replyPacket->GetResult()) {
             state = State::authorized;
           }
-          break;
-        }
-      } else if(auto ReplyPacket = dynamic_cast<UDP_REPLY_Packet*>(packet.get())){
+          continue;
+        } else if (auto errPacket = dynamic_cast<UDP_ERR_Packet *>(packet.get())) {
+          auto confPacket = CreateConfirmPacket(errPacket->GetMsgId());
+          transmission.SendPacket(confPacket->GetBuffer());
 
+        }
+
+      } catch (const std::logic_error &e) {
+        output::dbgError(e.what());
+        continue;
       }
-    } catch (const std::logic_error & e){
-      output::dbgError(e.what());
-      continue;
     }
   }
   // receive packet confirmation and reply can be positive and negative
