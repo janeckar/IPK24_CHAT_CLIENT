@@ -137,8 +137,11 @@ Command WaitForCommand(UDP_Session::State cur_state){
     } else if (cmdtype == Command::C_UNKNOWN){
       output::printInternalError("Try to type '/help' for supported Commands.");
       continue;
-    } else if ((cmdtype != Command::C_RENAME) && cur_state == UDP_Session::start){
+    } else if ((cmdtype != Command::C_RENAME && cmdtype != Command::C_AUTH) && cur_state == UDP_Session::start){
       output::printInternalError("First authorize with use of '/auth' command. For additional help '/help'.");
+      continue;
+    } else if (cmdtype == Command::C_AUTH && cur_state == UDP_Session::authorized){
+      output::printInternalError("Already authorized try to write message without the command prefix '/' to default channel.");
       continue;
     }
     return cmd;

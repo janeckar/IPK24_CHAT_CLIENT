@@ -9,7 +9,7 @@
 
 using namespace std;
 
-const bool debug = false; // TODO before release set to false
+const bool debug = true; // TODO before release set to false
 
 void output::printInternalError(const std::string &errorMsg) {
   cerr << "ERROR: " << errorMsg << endl;

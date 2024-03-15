@@ -23,19 +23,24 @@ class Command;
 class UDP_Session {
   public:
     enum State{
-        start = 0,
-        authorized  = 1,
-        error  = 2,
+        start      = 0,
+        authorized = 1,
+        error      = 2,
+        bye        = 3,
+        end        = 4
     };
   private:
     uint16_t msgId = 0;
     uint16_t lastReceivedMsgID = 0;
     string displayName;
+    string errorMsg;
     State state = start;
 
     void HandleSessionStart(Command cmd, UDP_Transmission & transmission);
     void HandleSessionAuthorized(Command cmd, UDP_Transmission & transmission);
-    void HandleSessionError(Command cmd, UDP_Transmission & transmission);
+    void HandleSessionError(UDP_Transmission & transmission);
+    void HandleSessionBye(UDP_Transmission & transmission);
+    unique_ptr<UDP_ERR_Packet> CreateErrPacket();
   public:
     UDP_Session();
     State GetState() { return state; };

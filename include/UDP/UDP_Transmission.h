@@ -22,7 +22,8 @@ const int MAX_PACKET_LENGHT = 1500;
 class UDP_Transmission {
   private:
     vector<unsigned char> buffer;
-    struct sockaddr_in server;
+    struct sockaddr_in serverOld{};
+    struct sockaddr_in server{};
     u_int32_t udpRetransmissions;
     int sockfd;
   public:
@@ -30,7 +31,29 @@ class UDP_Transmission {
     vector<unsigned char> GetBuffer() { return buffer; };
     u_int16_t GetUdpRetransmissions() { return udpRetransmissions; };
     void SendPacket(const vector<unsigned char> & buffer);
+    /**
+     * Method which purpose is to receive packet from known address,
+     * checks address but not the ports.
+     * @return true if the packet was sent from right address and if it gets packet
+     */
     bool ReceivePacket();
+    /**
+     * If the packet come from different port it will return false and also
+     * rewrite port number to the previous one.
+     * @return true ... port stayed same
+     *         false ... port from which the packet was sent is not same as the original port
+     */
+    bool CheckSrcPort();
+    /**
+     * If before we received Reply packet from dynamic packet it will
+     * rewrite the port back to dynamic port so no errors can occur.
+     * In case it transmission did not receive any packet before with
+     * dynamic port it will not have any effect on internal state of UDP_Transmission.
+     * @brief Checks if the src port is equal to default server port of ipk24-chat protocol
+     * @return true whether the src port is default server port
+     *         false whether the src port differ from default server port
+     */
+    bool CheckDefaultServerSrcPort();
     bool ReceivePacketCheckSrcPort();
     bool TryReceivePacket();
     bool TryReceivePacketCheckSrcPort();

@@ -36,7 +36,6 @@ class UDP_Packet : public Packet {
     vector<unsigned char> GetBuffer() { return buffer; };
     uint16_t GetMsgId() { return msg_id; };
 
-    const vector<unsigned char> &GetPacketContent();
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);
     Packet::Type GetPacketType() override;
 };

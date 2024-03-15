@@ -127,11 +127,6 @@ void UDP_Packet::AppendStringToBuffer(std::string str) {
 
 // public
 
-const vector<unsigned char> &UDP_Packet::GetPacketContent() {
-  const vector<unsigned char> & buffer_ref = buffer;
-  return buffer_ref;
-}
-
 Packet::Type UDP_Packet::GetPacketType(const vector<unsigned char> &buffer) {
   const unsigned char* data = buffer.data();
   unsigned int size = buffer.size();

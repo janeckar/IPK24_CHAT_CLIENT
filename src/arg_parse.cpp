@@ -35,7 +35,8 @@ int connectClientSocket(ArgsClient & args){
     }
 
     if(connect(sock, result_ptr->ai_addr, result_ptr->ai_addrlen) != -1) {
-      args.server.sin_addr.s_addr = *reinterpret_cast<in_addr_t*>(result_ptr->ai_addr);
+      auto sa_in = reinterpret_cast<const sockaddr_in*>(result_ptr->ai_addr);
+      args.server.sin_addr = sa_in->sin_addr;
       break; // Success
     }
     close(sock);
