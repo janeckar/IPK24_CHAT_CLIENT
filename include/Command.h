@@ -66,6 +66,6 @@ class Command {
  * it prints help.
  * @return 4 possible types of commands (C_AUTH, C_JOIN, C_RENAME, C_MSG)
  */
-Command WaitForCommand(UDP_Session::State cur_state);
+Command ParseCommand(UDP_Session::State cur_state, string strCommand);
 
 #endif //IPK24_CHAT_CLIENT_COMMAND_H

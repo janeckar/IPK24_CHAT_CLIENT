@@ -14,14 +14,14 @@
 
 const uint16_t IPK24CHAT_SERVER_PORT = 4567;
 const uint32_t IPK24CHAT_DEFAULT_TIMEOUT = 250; // ms
-const uint32_t IPK24CHAT_DEFAULT_RETRANSMISSIONS = 3;
+const uint16_t IPK24CHAT_DEFAULT_RETRANSMISSIONS = 3;
 
 struct ArgsClient {
     struct sockaddr_in server = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
     __socket_type socketType = SOCK_STREAM;
     std::string hostname_ipaddress;
     uint32_t udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
-    u_int32_t udp_retransmissions= IPK24CHAT_DEFAULT_RETRANSMISSIONS;
+    u_int16_t udp_retransmissions = IPK24CHAT_DEFAULT_RETRANSMISSIONS;
 };
 
 /**

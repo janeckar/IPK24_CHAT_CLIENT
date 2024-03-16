@@ -25,7 +25,7 @@ int connectClientSocket(ArgsClient & args){
   int status = getaddrinfo(args.hostname_ipaddress.c_str(), str_server_port.c_str(), &hints, &result);
   if(status != 0){
     string err = "getaddrinfo: " + string(gai_strerror(status));
-    output::exitError(err);
+    output::exitInternalError(err);
   }
 
   for(result_ptr = result; result_ptr != nullptr; result_ptr = result_ptr->ai_next){
@@ -45,7 +45,7 @@ int connectClientSocket(ArgsClient & args){
   freeaddrinfo(result);
 
   if(result_ptr == nullptr){
-    output::exitError("Could not connect.");
+    output::exitInternalError("Could not connect.");
   }
 
   return sock;
@@ -54,7 +54,7 @@ int connectClientSocket(ArgsClient & args){
 void setSocketTimeout(const ArgsClient & args, int sockfd){
   timeval timeout{.tv_sec = 0, .tv_usec = args.udp_timeout};
   if(setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1){
-    output::exitError("Timeout could not be set");
+    output::exitInternalError("Timeout could not be set");
   }
 }
 
@@ -75,7 +75,7 @@ ArgsClient parse_args(int argc, char *argv[]){
           args.socketType = SOCK_DGRAM;
         }
         else{
-          output::exitError("Invalid transport protocol");
+          output::exitInternalError("Invalid transport protocol");
         }
         break;
       case 's':
@@ -103,12 +103,12 @@ ArgsClient parse_args(int argc, char *argv[]){
         exit(EXIT_SUCCESS);
       default:
         string err = "Usage: " + string(argv[0]) + " -t <protocol> -s <address> [-p <port>] [-d <timeout>] [-r <retries>] [-h]";
-        output::exitError(err);
+        output::exitInternalError(err);
 
     }
   }
   if(args.hostname_ipaddress.empty()){
-    output::exitError("No hostname or ipaddress was given.");
+    output::exitInternalError("No hostname or ipaddress was given.");
   }
   return args;
 }

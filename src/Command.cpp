@@ -124,26 +124,18 @@ void Command::PrintCommandHelp() {
   output::printCommandHelp();
 }
 
-Command WaitForCommand(UDP_Session::State cur_state){
-  string str_command;
+Command ParseCommand(UDP_Session::State cur_state, string strCommand){
   Command cmd;
-  do {
-    getline(cin, str_command, '\n');
-    cmd.ReadCommand(str_command);
-    auto cmdtype = cmd.GetType();
-    if (cmdtype == Command::C_HELP) {
-      Command::PrintCommandHelp();
-      continue;
-    } else if (cmdtype == Command::C_UNKNOWN){
-      output::printInternalError("Try to type '/help' for supported Commands.");
-      continue;
-    } else if ((cmdtype != Command::C_RENAME && cmdtype != Command::C_AUTH) && cur_state == UDP_Session::start){
-      output::printInternalError("First authorize with use of '/auth' command. For additional help '/help'.");
-      continue;
-    } else if (cmdtype == Command::C_AUTH && cur_state == UDP_Session::authorized){
-      output::printInternalError("Already authorized try to write message without the command prefix '/' to default channel.");
-      continue;
-    }
-    return cmd;
-  } while (true);
+  cmd.ReadCommand(strCommand);
+  auto cmdtype = cmd.GetType();
+  if (cmdtype == Command::C_HELP) {
+    Command::PrintCommandHelp();
+  } else if (cmdtype == Command::C_UNKNOWN){
+    output::printInternalError("Try to type '/help' for supported Commands.");
+  } else if ((cmdtype != Command::C_RENAME && cmdtype != Command::C_AUTH) && cur_state == UDP_Session::start){
+    output::printInternalError("First authorize with use of '/auth' command. For additional help '/help'.");
+  } else if (cmdtype == Command::C_AUTH && cur_state == UDP_Session::authorized){
+    output::printInternalError("Already authorized try to write message without the command prefix '/' to default channel.");
+  }
+  return cmd;
 }

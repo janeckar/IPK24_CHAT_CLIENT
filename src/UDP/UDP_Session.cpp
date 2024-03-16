@@ -30,7 +30,7 @@ void UDP_Session::HandleSessionStart(Command cmd, UDP_Transmission & transmissio
       }
       try {
         // checking received packets
-        auto packet = ReadIncomingPacket(transmission.GetBuffer());
+        auto packet = ReadIncomingPacket(transmission.GetReceivedBuffer());
         Packet::Type packetType = packet->GetPacketType();
         if (packetType != Packet::Type::CONFIRM) {
           if(lastReceivedMsgID < packet->GetMsgId()){
@@ -100,7 +100,7 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
         break;
       }
       try {
-        auto packet = ReadIncomingPacket(transmission.GetBuffer());
+        auto packet = ReadIncomingPacket(transmission.GetReceivedBuffer());
         Packet::Type packetType = packet->GetPacketType();
         if (packetType == Packet::Type::CONFIRM) {
           if(packet->GetMsgId() == byePacket->GetMsgId()) {
@@ -217,18 +217,50 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   UDP_Session::State sessionState;
   Command cmd;
   while((sessionState = session.GetState()) == end) {
-    // states of Session which does not needs any commands from user
-    if(sessionState == error){
-      session.HandleSessionError(transmission);
-    } else if (sessionState == bye){
-      session.HandleSessionBye(transmission);
-    }
 
-    cmd = WaitForCommand(session.GetState());
-    if (cmd.GetType() == Command::C_RENAME) { // Handle rename command
-      auto renameArgs = cmd.GetRenameArgs();
-      session.displayName = renameArgs.displayName;
-      continue;
+    bool stdinput = true;
+    if(stdinput) {
+      string strCommand;
+      getline(cin, strCommand);
+      cmd.ReadCommand(strCommand); // = ParseCommand(session.GetState());
+      Command::Type cmdType = cmd.GetType();
+      if (cmdType == Command::C_HELP) {
+        Command::PrintCommandHelp();
+      } else if (cmdType == Command::C_UNKNOWN) {
+        output::printInternalError("Type '/help' for supported Commands.");
+      } else if (cmdType == Command::C_RENAME) { // Handle rename command
+        auto renameArgs = cmd.GetRenameArgs();
+        session.displayName = renameArgs.displayName;
+      } else if (cmdType == Command::C_AUTH) {
+        if (sessionState != start) {
+          output::printInternalError("Already authorized try another command or message with use of /help.");
+          continue;
+        }
+        Command::AUTH authArgs = cmd.GetAuthArgs();
+        unique_ptr<UDP_Packet> authPacket = session.CreateAuthPacket(authArgs.username, authArgs.displayName, authArgs.secret);
+        transmission.SetPacketToBeSend(std::move(authPacket));
+        transmission.SendPacketWithTries();
+      } else if(cmdType == Command::C_JOIN){
+        if (sessionState != authorized){
+          output::printInternalError("You are not authorized for changing channels. Use command /help.");
+          continue;
+        }
+        Command::JOIN joinArgs = cmd.GetJoinArgs();
+        unique_ptr<UDP_Packet> joinPacket = session.CreateJoinPacket(joinArgs.channelId);
+        transmission.SetPacketToBeSend(std::move(joinPacket));
+        transmission.SendPacketWithTries();
+      }
+      else if (cmdType == Command::C_MSG) {
+        if (sessionState != authorized) {
+          output::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
+          continue;
+        }
+        Command::MSG msgArgs = cmd.GetMsgArgs();
+        unique_ptr<UDP_Packet> msgPacket = session.CreateMsgPacket(msgArgs.msg);
+        transmission.SetPacketToBeSend(std::move(msgPacket));
+        transmission.SendPacketWithTries();
+      }
+      continue; //TODO maybe i can replace it with condition whether the session state changed to error or bye
     }
 
     // states which needs input from user
@@ -236,6 +268,13 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
       session.HandleSessionStart(cmd, transmission);
     } else if(sessionState == authorized){
       session.HandleSessionAuthorized(cmd, transmission);
+    }
+    sessionState = session.GetState();
+    // states of Session which does not needs any commands from user
+    if(sessionState == error){
+      session.HandleSessionError(transmission);
+    } else if (sessionState == bye){
+      session.HandleSessionBye(transmission);
     }
   }
 }

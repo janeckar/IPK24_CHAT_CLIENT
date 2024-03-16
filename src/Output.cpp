@@ -42,8 +42,8 @@ void output::printCommandHelp(){
        << "========================================================================================" << endl;
 }
 
-void output::exitError(const std::string & error){
-  cerr << error << endl;
+void output::exitInternalError(const std::string & error){
+  printInternalError(error);
   exit(EXIT_FAILURE);
 }
 

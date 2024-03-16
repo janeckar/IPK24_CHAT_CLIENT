@@ -56,7 +56,7 @@ class UDP_Session {
     void ChangeState(State next_state);
 
     /**
-     * @brief Reads from buffer and returns packet class.
+     * @brief Reads from recvBuffer and returns packet class.
      * @param buffer with written packet content
      * @return unique ptr to UDP_Packet which is some of the derived classes
      * @throws std::logic_error exception when

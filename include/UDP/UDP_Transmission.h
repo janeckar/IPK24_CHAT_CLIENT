@@ -13,7 +13,11 @@
 #include <unistd.h>
 #include <netdb.h>
 #include <vector>
+#include <memory>
 #include "../arg_parse.h"
+#include "UDP_Packet.h"
+
+
 
 using namespace std;
 
@@ -21,16 +25,32 @@ const int MAX_PACKET_LENGHT = 1500;
 
 class UDP_Transmission {
   private:
-    vector<unsigned char> buffer;
+    const u_int16_t udpRetransmissions;
+    vector<unsigned char> recvBuffer;
+    unique_ptr<UDP_Packet> sentPacket = nullptr;
+    int tries = 0; // 0 ... all tries were used, N > 0 ... have N tries to send packet
+    bool sending = false;
     struct sockaddr_in serverOld{};
     struct sockaddr_in server{};
-    u_int32_t udpRetransmissions;
     int sockfd;
   public:
     UDP_Transmission(const ArgsClient & args, int sock_fd);
-    vector<unsigned char> GetBuffer() { return buffer; };
+    vector<unsigned char> GetReceivedBuffer() { return recvBuffer; };
     u_int16_t GetUdpRetransmissions() { return udpRetransmissions; };
+    bool ReadyToSentPacket() { return sentPacket != nullptr; };
+    bool AnyTriesLeft() { return tries > 0; };
+    void SetPacketToBeSend(unique_ptr<UDP_Packet> packet);
+    void ClearPacketToBeSent();
+    uint16_t GetSentPacketMsgID() { return sentPacket->GetMsgId(); };
+    /**
+     * Send packet just one time
+     * @param buffer packet to be sent
+     */
     void SendPacket(const vector<unsigned char> & buffer);
+    /**
+     * First needs to be used method SetPacketToBeSend and than this method
+     */
+    void SendPacketWithTries();
     /**
      * Method which purpose is to receive packet from known address,
      * checks address but not the ports.

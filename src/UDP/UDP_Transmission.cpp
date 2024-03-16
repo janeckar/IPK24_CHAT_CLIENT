@@ -14,39 +14,57 @@
 
 const string filename = "UDP_Transmission.c";
 
-UDP_Transmission::UDP_Transmission(const ArgsClient & args, int sock_fd) {
+UDP_Transmission::UDP_Transmission(const ArgsClient & args, int sock_fd) : udpRetransmissions{args.udp_retransmissions} {
   this->sockfd = sock_fd;
   this->server = args.server;
   this->serverOld = args.server;
-  this->udpRetransmissions = args.udp_retransmissions;
-  buffer.reserve(MAX_PACKET_LENGHT);
+  recvBuffer.reserve(MAX_PACKET_LENGHT);
+}
+
+void UDP_Transmission::SetPacketToBeSend(unique_ptr<UDP_Packet> packet) {
+  sentPacket = std::move(packet);
+  sending = true;
+  tries = udpRetransmissions + 1;
+}
+
+void UDP_Transmission::ClearPacketToBeSent(){
+  sending = false;
+  sentPacket = nullptr;
 }
 
 void UDP_Transmission::SendPacket(const vector<unsigned char> & buff) {
   if (sendto(sockfd, buff.data(), buff.size(), 0, (struct sockaddr*) &server, sizeof(server)) == -1){
     close(sockfd);
-    output::exitError("Sendto failed.");
+    output::exitInternalError("Sendto failed.");
   }
   output::dbgError(inet_ntoa(server.sin_addr));
+}
+
+void UDP_Transmission::SendPacketWithTries() {
+  if(tries <= 0){
+    throw std::logic_error("SendPacketWithTries has nothing to send or Tries were depleted.");
+  }
+  tries--;
+  SendPacket(sentPacket->GetBuffer());
 }
 
 bool UDP_Transmission::ReceivePacket(){
   socklen_t length = sizeof(server);
   serverOld = server; // saves state of server
-  buffer.clear();
-  buffer.resize(MAX_PACKET_LENGHT);
-  ssize_t packet_length = recvfrom(sockfd, buffer.data(), buffer.size(), 0, (struct sockaddr*) &server, &length);
+  recvBuffer.clear();
+  recvBuffer.resize(MAX_PACKET_LENGHT);
+  ssize_t packet_length = recvfrom(sockfd, recvBuffer.data(), recvBuffer.size(), 0, (struct sockaddr*) &server, &length);
   if(packet_length == -1){
     output::dbgError("revcfrom failed in " + filename);
     return false;
   }
-  UDP_Session::PrintReceivedPacket(buffer);
+  UDP_Session::PrintReceivedPacket(recvBuffer);
   if(server.sin_addr.s_addr != serverOld.sin_addr.s_addr){
     output::dbgError("received packet with other server address than specified in " + filename);
     server = serverOld;
     return false;
   }
-  buffer.resize(packet_length);
+  recvBuffer.resize(packet_length);
   return true;
 }
 
