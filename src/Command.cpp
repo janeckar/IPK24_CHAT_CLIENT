@@ -67,8 +67,10 @@ void Command::ReadCommand(const std::string & command) {
         ParseJoinArguments(arguments);
       } else if (cmd_word == "rename"){
         ParseRenameArguments(arguments);
-      } else {
+      } else if (cmd_word == "help"){
         type = C_HELP;
+      } else{
+        type = C_UNKNOWN;
       }
     } else{ // message to be sent
       type = C_MSG;

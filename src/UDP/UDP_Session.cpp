@@ -5,6 +5,7 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include <iostream>
+#include <poll.h>
 #include "../../include/Packet.h"
 #include "../../include/UDP/UDP_Session.h"
 #include "../../include/arg_parse.h"
@@ -14,7 +15,53 @@
 
 using namespace std;
 
+const int NUM_OF_FILE_DESCRIPTORS = 2;
+
 // private
+
+void UDP_Session::HandleCommand(UDP_Transmission &transmission) {
+  string strCommand;
+  Command cmd;
+  getline(cin, strCommand);
+  cmd.ReadCommand(strCommand); // = ParseCommand(session.GetState());
+  Command::Type cmdType = cmd.GetType();
+  if (cmdType == Command::C_HELP) {
+    Command::PrintCommandHelp();
+  } else if (cmdType == Command::C_UNKNOWN) {
+    output::printInternalError("Type '/help' for supported Commands.");
+  } else if (cmdType == Command::C_RENAME) { // Handle rename command
+    auto renameArgs = cmd.GetRenameArgs();
+    displayName = renameArgs.displayName;
+  } else if (cmdType == Command::C_AUTH) {
+    if (state != start) {
+      output::printInternalError("Already authorized try another command or message with use of /help.");
+      return;
+    }
+    Command::AUTH authArgs = cmd.GetAuthArgs();
+    unique_ptr<UDP_Packet> authPacket = CreateAuthPacket(authArgs.username, authArgs.displayName, authArgs.secret);
+    transmission.SetPacketToBeSend(std::move(authPacket));
+    transmission.SendPacketWithTries();
+  } else if(cmdType == Command::C_JOIN){
+    if (state != authorized){
+      output::printInternalError("You are not authorized for changing channels. Use command /help.");
+      return;
+    }
+    Command::JOIN joinArgs = cmd.GetJoinArgs();
+    unique_ptr<UDP_Packet> joinPacket = CreateJoinPacket(joinArgs.channelId);
+    transmission.SetPacketToBeSend(std::move(joinPacket));
+    transmission.SendPacketWithTries();
+  }
+  else if (cmdType == Command::C_MSG) {
+    if (state != authorized) {
+      output::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
+      return;
+    }
+    Command::MSG msgArgs = cmd.GetMsgArgs();
+    unique_ptr<UDP_Packet> msgPacket = CreateMsgPacket(msgArgs.msg);
+    transmission.SetPacketToBeSend(std::move(msgPacket));
+    transmission.SendPacketWithTries();
+  }
+}
 
 void UDP_Session::HandleSessionStart(Command cmd, UDP_Transmission & transmission){
   Command::AUTH auth_args = cmd.GetAuthArgs();
@@ -215,59 +262,58 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   UDP_Transmission transmission(args, sockfd);
   UDP_Session session;
   UDP_Session::State sessionState;
-  Command cmd;
-  while((sessionState = session.GetState()) == end) {
+  int pollResult;
+  pollfd pollFileDescriptors[NUM_OF_FILE_DESCRIPTORS];
+  pollFileDescriptors[0].fd = STDIN_FILENO;
+  pollFileDescriptors[0].events = POLLIN;
+  pollFileDescriptors[1].fd = sockfd;
+  pollFileDescriptors[1].events = POLLIN;
+  while((sessionState = session.GetState()) != end) {
+    pollResult = poll(pollFileDescriptors, NUM_OF_FILE_DESCRIPTORS, args.udp_timeout);
+    if(pollResult == -1){
+      close(sockfd);
+      output::exitInternalError("poll function failed.");
+    } else if(pollResult == 0) { // timeout occurred
+      if(transmission.IsSending()) {
+        if(transmission.IsGood()){
+          transmission.SendPacketWithTries();
+        } else if(sessionState == start){
+          session.state = bye;
+          output::printInternalError("Server is not responding.");
+          auto byePacket = session.CreateByePacket();
+          transmission.SetPacketToBeSend(std::move(byePacket));
+          transmission.SendPacketWithTries();
+        } else if(sessionState == authorized){
+
+        } else if(sessionState == State::error){
+
+        } else if(sessionState == bye){
+          transmission.ClearPacketToBeSent();
+          session.state = end;
+        } else if(sessionState == end){
+
+        }
+      }
+      continue;
+    } else { // one of the descriptors or both are ready for read
+
+    }
+    // TODO how to use poll function and setup it
+
+
+
 
     bool stdinput = true;
     if(stdinput) {
-      string strCommand;
-      getline(cin, strCommand);
-      cmd.ReadCommand(strCommand); // = ParseCommand(session.GetState());
-      Command::Type cmdType = cmd.GetType();
-      if (cmdType == Command::C_HELP) {
-        Command::PrintCommandHelp();
-      } else if (cmdType == Command::C_UNKNOWN) {
-        output::printInternalError("Type '/help' for supported Commands.");
-      } else if (cmdType == Command::C_RENAME) { // Handle rename command
-        auto renameArgs = cmd.GetRenameArgs();
-        session.displayName = renameArgs.displayName;
-      } else if (cmdType == Command::C_AUTH) {
-        if (sessionState != start) {
-          output::printInternalError("Already authorized try another command or message with use of /help.");
-          continue;
-        }
-        Command::AUTH authArgs = cmd.GetAuthArgs();
-        unique_ptr<UDP_Packet> authPacket = session.CreateAuthPacket(authArgs.username, authArgs.displayName, authArgs.secret);
-        transmission.SetPacketToBeSend(std::move(authPacket));
-        transmission.SendPacketWithTries();
-      } else if(cmdType == Command::C_JOIN){
-        if (sessionState != authorized){
-          output::printInternalError("You are not authorized for changing channels. Use command /help.");
-          continue;
-        }
-        Command::JOIN joinArgs = cmd.GetJoinArgs();
-        unique_ptr<UDP_Packet> joinPacket = session.CreateJoinPacket(joinArgs.channelId);
-        transmission.SetPacketToBeSend(std::move(joinPacket));
-        transmission.SendPacketWithTries();
-      }
-      else if (cmdType == Command::C_MSG) {
-        if (sessionState != authorized) {
-          output::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
-          continue;
-        }
-        Command::MSG msgArgs = cmd.GetMsgArgs();
-        unique_ptr<UDP_Packet> msgPacket = session.CreateMsgPacket(msgArgs.msg);
-        transmission.SetPacketToBeSend(std::move(msgPacket));
-        transmission.SendPacketWithTries();
-      }
+      session.HandleCommand(transmission);
       continue; //TODO maybe i can replace it with condition whether the session state changed to error or bye
     }
 
     // states which needs input from user
     if(sessionState == start){
-      session.HandleSessionStart(cmd, transmission);
+      //session.HandleSessionStart(cmd, transmission);
     } else if(sessionState == authorized){
-      session.HandleSessionAuthorized(cmd, transmission);
+      //session.HandleSessionAuthorized(cmd, transmission);
     }
     sessionState = session.GetState();
     // states of Session which does not needs any commands from user

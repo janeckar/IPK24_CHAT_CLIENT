@@ -20,7 +20,7 @@ struct ArgsClient {
     struct sockaddr_in server = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
     __socket_type socketType = SOCK_STREAM;
     std::string hostname_ipaddress;
-    uint32_t udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
+    int udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
     u_int16_t udp_retransmissions = IPK24CHAT_DEFAULT_RETRANSMISSIONS;
 };
 

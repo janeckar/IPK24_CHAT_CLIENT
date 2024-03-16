@@ -23,12 +23,10 @@ UDP_Transmission::UDP_Transmission(const ArgsClient & args, int sock_fd) : udpRe
 
 void UDP_Transmission::SetPacketToBeSend(unique_ptr<UDP_Packet> packet) {
   sentPacket = std::move(packet);
-  sending = true;
   tries = udpRetransmissions + 1;
 }
 
 void UDP_Transmission::ClearPacketToBeSent(){
-  sending = false;
   sentPacket = nullptr;
 }
 

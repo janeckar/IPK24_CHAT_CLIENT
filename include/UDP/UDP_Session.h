@@ -36,6 +36,13 @@ class UDP_Session {
     string errorMsg;
     State state = start;
 
+    /**
+     * If the command which enters user is about sending packet
+     * it will sent this packet once and sets this packet to transmission class,
+     * so it is possible to retransmit this packet if no packet is received
+     * @param transmission reference to a transmission class
+     */
+    void HandleCommand(UDP_Transmission & transmission);
     void HandleSessionStart(Command cmd, UDP_Transmission & transmission);
     void HandleSessionAuthorized(Command cmd, UDP_Transmission & transmission);
     void HandleSessionError(UDP_Transmission & transmission);
