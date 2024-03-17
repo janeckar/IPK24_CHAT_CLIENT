@@ -72,13 +72,13 @@ void Command::ReadCommand(const std::string & command) {
       } else{
         type = C_UNKNOWN;
       }
-    } else{ // message to be sent
+    } else if(!command.empty()){ // message to be sent
       type = C_MSG;
       MSG msg{command};
       cmdArgs = msg;
+    } else{
+      type = C_UNKNOWN;
     }
-  } else{
-    type = C_UNKNOWN;
   }
 }
 
