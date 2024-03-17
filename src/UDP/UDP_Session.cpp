@@ -5,13 +5,16 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include <iostream>
+#include <chrono>
+#include <queue>
 #include <poll.h>
+#include <sstream>
 #include "../../include/Packet.h"
 #include "../../include/UDP/UDP_Session.h"
 #include "../../include/arg_parse.h"
 #include "../../include/Command.h"
 #include "../../include/UDP/UDP_Transmission.h"
-#include "../../include/Output.h"
+#include "../../include/IO.h"
 
 using namespace std;
 
@@ -19,22 +22,20 @@ const int NUM_OF_FILE_DESCRIPTORS = 2;
 
 // private
 
-void UDP_Session::HandleCommand(UDP_Transmission &transmission) {
-  string strCommand;
+void UDP_Session::HandleCommand(const string & strCmd, UDP_Transmission &transmission) {
   Command cmd;
-  getline(cin, strCommand);
-  cmd.ReadCommand(strCommand); // = ParseCommand(session.GetState());
+  cmd.ReadCommand(strCmd);
   Command::Type cmdType = cmd.GetType();
   if (cmdType == Command::C_HELP) {
     Command::PrintCommandHelp();
   } else if (cmdType == Command::C_UNKNOWN) {
-    output::printInternalError("Type '/help' for supported Commands.");
+    io::printInternalError("Type '/help' for supported Commands.");
   } else if (cmdType == Command::C_RENAME) { // Handle rename command
     auto renameArgs = cmd.GetRenameArgs();
     displayName = renameArgs.displayName;
   } else if (cmdType == Command::C_AUTH) {
     if (state != start) {
-      output::printInternalError("Already authorized try another command or message with use of /help.");
+      io::printInternalError("Already authorized try another command or message with use of /help.");
       return;
     }
     Command::AUTH authArgs = cmd.GetAuthArgs();
@@ -43,7 +44,7 @@ void UDP_Session::HandleCommand(UDP_Transmission &transmission) {
     transmission.SendPacketWithTries();
   } else if(cmdType == Command::C_JOIN){
     if (state != authorized){
-      output::printInternalError("You are not authorized for changing channels. Use command /help.");
+      io::printInternalError("You are not authorized for changing channels. Use command /help.");
       return;
     }
     Command::JOIN joinArgs = cmd.GetJoinArgs();
@@ -53,7 +54,7 @@ void UDP_Session::HandleCommand(UDP_Transmission &transmission) {
   }
   else if (cmdType == Command::C_MSG) {
     if (state != authorized) {
-      output::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
+      io::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
       return;
     }
     Command::MSG msgArgs = cmd.GetMsgArgs();
@@ -114,14 +115,14 @@ void UDP_Session::HandleSessionStart(Command cmd, UDP_Transmission & transmissio
           state = error;
         }
       } catch (const std::logic_error &e) {
-        output::dbgError(e.what());
+        io::dbgError(e.what());
         continue;
       }
     }
   }
   // no Packets were caught
   if(state == start){
-    output::printInternalError("No packet from server was received.");
+    io::printInternalError("No packet from server was received.");
     state = bye;
   }
 }
@@ -156,7 +157,7 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
           }
         }
       } catch (const std::logic_error &e) {
-        output::dbgError(e.what());
+        io::dbgError(e.what());
         continue;
       }
     }
@@ -262,24 +263,22 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   UDP_Transmission transmission(args, sockfd);
   UDP_Session session;
   UDP_Session::State sessionState;
+  queue<string> commands;
   int pollResult;
-  pollfd pollFileDescriptors[NUM_OF_FILE_DESCRIPTORS];
-  pollFileDescriptors[0].fd = STDIN_FILENO;
-  pollFileDescriptors[0].events = POLLIN;
-  pollFileDescriptors[1].fd = sockfd;
-  pollFileDescriptors[1].events = POLLIN;
+  pollfd pollFds[NUM_OF_FILE_DESCRIPTORS] = {{.fd = STDIN_FILENO, .events = POLLIN},
+                                             {.fd = sockfd, .events = POLLIN}};
   while((sessionState = session.GetState()) != end) {
-    pollResult = poll(pollFileDescriptors, NUM_OF_FILE_DESCRIPTORS, args.udp_timeout);
+    pollResult = poll(pollFds, NUM_OF_FILE_DESCRIPTORS, args.udp_timeout);
     if(pollResult == -1){
       close(sockfd);
-      output::exitInternalError("poll function failed.");
+      io::exitInternalError("poll function failed.");
     } else if(pollResult == 0) { // timeout occurred
       if(transmission.IsSending()) {
         if(transmission.IsGood()){
           transmission.SendPacketWithTries();
         } else if(sessionState == start){
           session.state = bye;
-          output::printInternalError("Server is not responding.");
+          io::printInternalError("Server is not responding.");
           auto byePacket = session.CreateByePacket();
           transmission.SetPacketToBeSend(std::move(byePacket));
           transmission.SendPacketWithTries();
@@ -293,21 +292,29 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
         } else if(sessionState == end){
 
         }
+      } else if(!commands.empty()){
+        session.HandleCommand(commands.front(), transmission);
+        commands.pop();
       }
       continue;
-    } else { // one of the descriptors or both are ready for read
+    } else { // some of the file descriptors is ready to be read
+      if (pollFds[0].revents & POLLIN) { // read commands
+        if (pollFds[0].revents & POLLHUP) { // read all commands redirected from file to stdin
+          io::readRedirectedFileToStdin(commands);
+        } else { // commands from real user
+          io::readLineFromStdin(commands);
+        }
+        // test if some packet is not already being sent
+        if(!transmission.IsSending()) {
+          session.HandleCommand(commands.front(), transmission);
+          commands.pop();
+        }
+      }
+      if (pollFds[1].revents & POLLIN) { // receive packet
 
+      }
     }
-    // TODO how to use poll function and setup it
 
-
-
-
-    bool stdinput = true;
-    if(stdinput) {
-      session.HandleCommand(transmission);
-      continue; //TODO maybe i can replace it with condition whether the session state changed to error or bye
-    }
 
     // states which needs input from user
     if(sessionState == start){
@@ -330,7 +337,7 @@ void UDP_Session::PrintReceivedPacket(const vector<unsigned char> & buff) {
   try {
     receive_packet = ReadIncomingPacket(buff);
   } catch (const std::logic_error & e){
-    output::dbgError("Incoming Packet, " + string(e.what()));
+    io::dbgError("Incoming Packet, " + string(e.what()));
   }
   if(auto replyPacket = dynamic_cast<UDP_REPLY_Packet*>(receive_packet.get())){
     replyPacket->PrintPacket();

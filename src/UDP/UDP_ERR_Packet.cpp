@@ -5,7 +5,7 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../../include/UDP/UDP_ERR_Packet.h"
-#include "../../include/Output.h"
+#include "../../include/IO.h"
 
 UDP_ERR_Packet::UDP_ERR_Packet(unsigned short msgId, const string &displayName, const string &msgContents) {
   msg_id = msgId;
@@ -39,5 +39,5 @@ Packet::Type UDP_ERR_Packet::GetPacketType() {
 }
 
 void UDP_ERR_Packet::PrintPacket() {
-  output::printIncomingError(display_name, msg_contents);
+  io::printIncomingError(display_name, msg_contents);
 }

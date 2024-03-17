@@ -9,7 +9,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include "../../include/UDP/UDP_Transmission.h"
-#include "../../include/Output.h"
+#include "../../include/IO.h"
 #include "../../include/UDP/UDP_Session.h"
 
 const string filename = "UDP_Transmission.c";
@@ -33,9 +33,9 @@ void UDP_Transmission::ClearPacketToBeSent(){
 void UDP_Transmission::SendPacket(const vector<unsigned char> & buff) {
   if (sendto(sockfd, buff.data(), buff.size(), 0, (struct sockaddr*) &server, sizeof(server)) == -1){
     close(sockfd);
-    output::exitInternalError("Sendto failed.");
+    io::exitInternalError("Sendto failed.");
   }
-  output::dbgError(inet_ntoa(server.sin_addr));
+  io::dbgError(inet_ntoa(server.sin_addr));
 }
 
 void UDP_Transmission::SendPacketWithTries() {
@@ -53,12 +53,12 @@ bool UDP_Transmission::ReceivePacket(){
   recvBuffer.resize(MAX_PACKET_LENGHT);
   ssize_t packet_length = recvfrom(sockfd, recvBuffer.data(), recvBuffer.size(), 0, (struct sockaddr*) &server, &length);
   if(packet_length == -1){
-    output::dbgError("revcfrom failed in " + filename);
+    io::dbgError("revcfrom failed in " + filename);
     return false;
   }
   UDP_Session::PrintReceivedPacket(recvBuffer);
   if(server.sin_addr.s_addr != serverOld.sin_addr.s_addr){
-    output::dbgError("received packet with other server address than specified in " + filename);
+    io::dbgError("received packet with other server address than specified in " + filename);
     server = serverOld;
     return false;
   }

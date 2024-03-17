@@ -8,7 +8,7 @@
 #include <sstream>
 #include "../include/Command.h"
 #include "../include/Str.h"
-#include "../include/Output.h"
+#include "../include/IO.h"
 
 using namespace std;
 
@@ -123,21 +123,5 @@ void Command::ParseRenameArguments(const std::string &arguments) {
 }
 
 void Command::PrintCommandHelp() {
-  output::printCommandHelp();
-}
-
-Command ParseCommand(UDP_Session::State cur_state, string strCommand){
-  Command cmd;
-  cmd.ReadCommand(strCommand);
-  auto cmdtype = cmd.GetType();
-  if (cmdtype == Command::C_HELP) {
-    Command::PrintCommandHelp();
-  } else if (cmdtype == Command::C_UNKNOWN){
-    output::printInternalError("Try to type '/help' for supported Commands.");
-  } else if ((cmdtype != Command::C_RENAME && cmdtype != Command::C_AUTH) && cur_state == UDP_Session::start){
-    output::printInternalError("First authorize with use of '/auth' command. For additional help '/help'.");
-  } else if (cmdtype == Command::C_AUTH && cur_state == UDP_Session::authorized){
-    output::printInternalError("Already authorized try to write message without the command prefix '/' to default channel.");
-  }
-  return cmd;
+  io::printCommandHelp();
 }

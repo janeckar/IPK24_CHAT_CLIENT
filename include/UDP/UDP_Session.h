@@ -42,7 +42,7 @@ class UDP_Session {
      * so it is possible to retransmit this packet if no packet is received
      * @param transmission reference to a transmission class
      */
-    void HandleCommand(UDP_Transmission & transmission);
+    void HandleCommand(const string & strCmd, UDP_Transmission & transmission);
     void HandleSessionStart(Command cmd, UDP_Transmission & transmission);
     void HandleSessionAuthorized(Command cmd, UDP_Transmission & transmission);
     void HandleSessionError(UDP_Transmission & transmission);

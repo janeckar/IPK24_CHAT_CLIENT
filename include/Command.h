@@ -61,11 +61,4 @@ class Command {
     void ParseRenameArguments(const std::string & arguments);
 };
 
-/**
- * Waits for commands from stdin from user if the command is help or unknown
- * it prints help.
- * @return 4 possible types of commands (C_AUTH, C_JOIN, C_RENAME, C_MSG)
- */
-Command ParseCommand(UDP_Session::State cur_state, string strCommand);
-
 #endif //IPK24_CHAT_CLIENT_COMMAND_H

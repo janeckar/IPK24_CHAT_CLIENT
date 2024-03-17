@@ -6,7 +6,7 @@
 
 #include <iostream>
 #include "../../include/UDP/UDP_REPLY_Packet.h"
-#include "../../include/Output.h"
+#include "../../include/IO.h"
 
 UDP_REPLY_Packet::UDP_REPLY_Packet(unsigned short msgId, bool result, unsigned short refMsgId,
                                    std::string &msgContents) {
@@ -45,5 +45,5 @@ Packet::Type UDP_REPLY_Packet::GetPacketType() {
 }
 
 void UDP_REPLY_Packet::PrintPacket() {
-  output::printReply(result, msg_contents);
+  io::printReply(result, msg_contents);
 }

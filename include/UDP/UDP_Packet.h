@@ -13,21 +13,33 @@
 using namespace std;
 
 class UDP_Packet : public Packet {
+  public:
+    enum Errors : uint8_t {
+        E_MISSING_MSG_ID       = 0b0000'0001,
+        E_MISSING_MSG_CONTENT  = 0b0000'0010,
+        E_MISSING_USERNAME     = 0b0000'0100,
+        E_MISSING_DISPLAY_NAME = 0b0000'1000,
+        E_MISSING_SECRET       = 0b0001'0000,
+        E_MISSING_CHANNEL_ID   = 0b0010'0000,
+        E_MISSING_RESULT       = 0b0100'0000,
+        E_NONE                 = 0
+    };
   private:
     static string ReadString(const unsigned char *&buff_ptr, unsigned int &remainder);
     static unsigned char ReadByte(const unsigned char *&buff_ptr, unsigned int &remainder);
   protected:
+    uint8_t errors = E_NONE;
     vector<unsigned char> buffer;
     uint16_t msg_id;
 
-    static unsigned short ReadMsgId(const unsigned char **buff_ptr, unsigned int &remainder);
+    unsigned short ReadMsgId(const unsigned char **buff_ptr, unsigned int &remainder);
     static Packet::Type ReadType(const unsigned char *&buff_ptr, unsigned int &remainder);
-    static bool ReadBool(const unsigned char *&buff_ptr, unsigned int &remainder);
-    static string ReadDisplayName(const unsigned char *&buff_ptr, unsigned int &remainder);
-    static string ReadMsgContents(const unsigned char *&buff_ptr, unsigned int &remainder);
-    static string ReadUsername(const unsigned char *&buff_ptr, unsigned int &remainder);
-    static string ReadChannelId(const unsigned char *&buff_ptr, unsigned int &remainder);
-    static string ReadSecret(const unsigned char *&buff_ptr, unsigned int &remainder);
+    bool ReadBool(const unsigned char *&buff_ptr, unsigned int &remainder);
+    string ReadDisplayName(const unsigned char *&buff_ptr, unsigned int &remainder);
+    string ReadMsgContents(const unsigned char *&buff_ptr, unsigned int &remainder);
+    string ReadUsername(const unsigned char *&buff_ptr, unsigned int &remainder);
+    string ReadChannelId(const unsigned char *&buff_ptr, unsigned int &remainder);
+    string ReadSecret(const unsigned char *&buff_ptr, unsigned int &remainder);
     void AppendMsgIdToBuffer(unsigned short msgId);
     void AppendTypeToBuffer(Packet::Type packet_type);
     void AppendBoolToBuffer(bool value);
@@ -35,7 +47,8 @@ class UDP_Packet : public Packet {
   public:
     vector<unsigned char> GetBuffer() { return buffer; };
     uint16_t GetMsgId() { return msg_id; };
-
+    bool AnyError() { return errors != E_NONE; };
+    string StrError();
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);
     Packet::Type GetPacketType() override;
 };

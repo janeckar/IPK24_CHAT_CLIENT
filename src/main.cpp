@@ -6,9 +6,50 @@
 #include "../include/UDP/UDP_MSG_Packet.h"
 #include "../include/UDP/UDP_Session.h"
 
+#include <poll.h>
+#include <sstream>
+#include <string>
+#include <queue>
+
 using namespace std;
 
 int main(int argc, char *argv[]) {
+  // test body
+  string allLines;
+  struct pollfd pollFileDescriptors[1];
+  pollFileDescriptors[0].fd = STDIN_FILENO;
+  pollFileDescriptors[0].events = POLLIN;
+  queue<string> commands;
+  while(poll(pollFileDescriptors, 1, 25) >= 0){
+    if(pollFileDescriptors[0].revents & POLLIN) {
+      if(pollFileDescriptors[0].revents & POLLHUP) {
+        stringstream file;
+        const int bufferSize = 5;
+        char buffer[bufferSize];
+        do {
+          cin.read(buffer, bufferSize);
+          file.write(buffer, cin.gcount());
+        } while (cin.gcount() == bufferSize);
+        string strCommand;
+        while(getline(file, strCommand)){
+          commands.push(strCommand);
+        }
+        while(!commands.empty()){
+          cout << commands.front() << endl;
+          commands.pop();
+        }
+        return 2;
+      }
+      string line;
+      getline(cin, line);
+      cerr << line << endl;
+    }
+  }
+
+  return 0;
+
+
+
   // main body
   ArgsClient args;
   args = parse_args(argc, argv);

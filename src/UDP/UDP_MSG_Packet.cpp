@@ -5,7 +5,7 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../../include/UDP/UDP_MSG_Packet.h"
-#include "../../include/Output.h"
+#include "../../include/IO.h"
 
 UDP_MSG_Packet::UDP_MSG_Packet(unsigned short msgId, const string &displayName, const string &msgContents) {
   msg_id = msgId;
@@ -39,5 +39,5 @@ Packet::Type UDP_MSG_Packet::GetPacketType() {
 }
 
 void UDP_MSG_Packet::PrintPacket() {
-  output::printMessage(display_name, msg_contents);
+  io::printMessage(display_name, msg_contents);
 }
