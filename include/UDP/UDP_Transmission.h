@@ -28,6 +28,8 @@ class UDP_Transmission {
     const u_int16_t udpRetransmissions;
     vector<unsigned char> recvBuffer;
     unique_ptr<UDP_Packet> sentPacket = nullptr;
+    bool sending = false;
+    bool waitingReply = false;
     int tries = 0; // 0 ... all tries were used, N > 0 ... have N tries to send packet
     struct sockaddr_in serverOld{};
     struct sockaddr_in server{};
@@ -36,7 +38,11 @@ class UDP_Transmission {
     UDP_Transmission(const ArgsClient & args, int sock_fd);
     vector<unsigned char> GetReceivedBuffer() { return recvBuffer; };
     u_int16_t GetUdpRetransmissions() { return udpRetransmissions; };
-    bool IsSending() { return sentPacket != nullptr; };
+    bool IsSending() { return sending; };
+    bool IsWaitingReply() { return waitingReply; };
+    void DecreseTries() { tries--; };
+    void SetWaitingForReply() { waitingReply = true; };
+    void ClearWaitingForReply() { waitingReply = false; };
     bool IsGood() { return tries > 0; };
     void SetPacketToBeSend(unique_ptr<UDP_Packet> packet);
     void ClearPacketToBeSent();

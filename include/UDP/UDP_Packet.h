@@ -47,6 +47,7 @@ class UDP_Packet : public Packet {
   public:
     vector<unsigned char> GetBuffer() { return buffer; };
     uint16_t GetMsgId() { return msg_id; };
+    uint8_t GetErrors() { return errors; };
     bool AnyError() { return errors != E_NONE; };
     string StrError();
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);

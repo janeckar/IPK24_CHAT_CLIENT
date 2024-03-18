@@ -24,10 +24,11 @@ UDP_Transmission::UDP_Transmission(const ArgsClient & args, int sock_fd) : udpRe
 void UDP_Transmission::SetPacketToBeSend(unique_ptr<UDP_Packet> packet) {
   sentPacket = std::move(packet);
   tries = udpRetransmissions + 1;
+  sending = true;
 }
 
 void UDP_Transmission::ClearPacketToBeSent(){
-  sentPacket = nullptr;
+  sending = false;
 }
 
 void UDP_Transmission::SendPacket(const vector<unsigned char> & buff) {
@@ -56,7 +57,6 @@ bool UDP_Transmission::ReceivePacket(){
     io::dbgError("revcfrom failed in " + filename);
     return false;
   }
-  UDP_Session::PrintReceivedPacket(recvBuffer);
   if(server.sin_addr.s_addr != serverOld.sin_addr.s_addr){
     io::dbgError("received packet with other server address than specified in " + filename);
     server = serverOld;

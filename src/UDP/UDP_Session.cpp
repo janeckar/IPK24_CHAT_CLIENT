@@ -41,6 +41,7 @@ void UDP_Session::HandleCommand(const string & strCmd, UDP_Transmission &transmi
     Command::AUTH authArgs = cmd.GetAuthArgs();
     unique_ptr<UDP_Packet> authPacket = CreateAuthPacket(authArgs.username, authArgs.displayName, authArgs.secret);
     transmission.SetPacketToBeSend(std::move(authPacket));
+    transmission.SetWaitingForReply();
     transmission.SendPacketWithTries();
   } else if(cmdType == Command::C_JOIN){
     if (state != authorized){
@@ -50,6 +51,7 @@ void UDP_Session::HandleCommand(const string & strCmd, UDP_Transmission &transmi
     Command::JOIN joinArgs = cmd.GetJoinArgs();
     unique_ptr<UDP_Packet> joinPacket = CreateJoinPacket(joinArgs.channelId);
     transmission.SetPacketToBeSend(std::move(joinPacket));
+    transmission.SetWaitingForReply();
     transmission.SendPacketWithTries();
   }
   else if (cmdType == Command::C_MSG) {
@@ -64,71 +66,149 @@ void UDP_Session::HandleCommand(const string & strCmd, UDP_Transmission &transmi
   }
 }
 
-void UDP_Session::HandleSessionStart(Command cmd, UDP_Transmission & transmission){
-  Command::AUTH auth_args = cmd.GetAuthArgs();
-  auto auth = CreateAuthPacket(auth_args.username, auth_args.displayName, auth_args.secret);
-  // send packet auth
-  int tries = transmission.GetUdpRetransmissions(); // needs to be inside of transmission
-  while(tries >= 0 && state == State::start) {
-    transmission.SendPacket(auth->GetBuffer());
-    tries--;
-    for (int order = 0; order < 2; order++) {
-      if(!transmission.ReceivePacket()) {
-        break;
+void UDP_Session::HandleSessionStart(queue<string> commands, UDP_Transmission & transmission){
+  if(!transmission.ReceivePacket()) {
+    return;
+  }
+  try {
+    // checking received packets
+    auto packet = ReadIncomingPacket(transmission.GetReceivedBuffer());
+    Packet::Type packetType = packet->GetPacketType();
+    if(packet->AnyError()){
+      io::printInternalError(packet->StrError());
+    }
+    if(UDP_Packet::Errors::E_MISSING_MSG_ID & packet->GetErrors()){
+      SendByePacket(transmission);
+      return;
+    }
+    if (packetType != Packet::Type::CONFIRM) {
+      if(lastReceivedMsgID < packet->GetMsgId()){
+        SetLastReceivedMsgID(packet->GetMsgId());
+        UDP_Session::PrintReceivedPacket(packet.get());
       }
-      try {
-        // checking received packets
-        auto packet = ReadIncomingPacket(transmission.GetReceivedBuffer());
-        Packet::Type packetType = packet->GetPacketType();
-        if (packetType != Packet::Type::CONFIRM) {
-          if(lastReceivedMsgID < packet->GetMsgId()){
-            SetLastReceivedMsgID(packet->GetMsgId());
-          }
-          auto confPacket = CreateConfirmPacket(packet->GetMsgId());
-          transmission.SendPacket(confPacket->GetBuffer());
-        }
-        if (packetType == Packet::Type::CONFIRM) {
-          if(!transmission.CheckDefaultServerSrcPort()){
-            errorMsg = "Packet CONFIRM did not come from default server port.";
-            state = error;
-            continue;
-          }
-          if (packet->GetMsgId() != auth->GetMsgId()) {
-            errorMsg = "Packet CONFIRM had different refMsgId.";
-            state = error;
-          }
-        } else if (packetType == Packet::Type::REPLY) {
-          auto replyPacket = dynamic_cast<UDP_REPLY_Packet *>(packet.get());
-          if(replyPacket->GetRefMsgId() != auth->GetMsgId()){
-            errorMsg = "REPLY packet not referencing AUTH packet.";
-            state = error;
-          }
-          if (replyPacket->GetResult() && (state != error)) {
-            state = authorized;
-          }
-          continue;
-        } else if (packetType == Packet::Type::ERR) {
-          state = bye;
-          return;
-        } else {
-          errorMsg = "Got packet " + Packet::type_str.at(packetType) + ", expected REPLY, CONFIRM or ERR packet.";
-          state = error;
-        }
-      } catch (const std::logic_error &e) {
-        io::dbgError(e.what());
-        continue;
+      auto confPacket = CreateConfirmPacket(packet->GetMsgId());
+      transmission.SendPacket(confPacket->GetBuffer());
+    } else { // CONFIRM packet received
+      if(!transmission.CheckDefaultServerSrcPort()){
+        io::printInternalError("Packet CONFIRM did not come from default server port.");
+        SendByePacket(transmission);
+        return;
+      }
+      if (packet->GetMsgId() != transmission.GetSentPacketMsgID()) {
+        io::printInternalError("Packet CONFIRM had different refMsgId.");
+        SendByePacket(transmission);
+        return;
+      } else {
+        transmission.ClearPacketToBeSent();
       }
     }
-  }
-  // no Packets were caught
-  if(state == start){
-    io::printInternalError("No packet from server was received.");
-    state = bye;
+    if(packet->AnyError()){
+      SendByePacket(transmission);
+      return;
+    }
+    if (packetType == Packet::Type::REPLY) {
+      auto replyPacket = dynamic_cast<UDP_REPLY_Packet *>(packet.get());
+      if(replyPacket->GetRefMsgId() > transmission.GetSentPacketMsgID()){
+        string errMsg = "REPLY packet not referencing AUTH packet.";
+        io::printInternalError(errMsg);
+        SendErrorPacket(errMsg, transmission);
+        return;
+      } else if(replyPacket->GetRefMsgId() == transmission.GetSentPacketMsgID()) {
+        if (replyPacket->GetResult()) { // positive Reply
+          state = authorized;
+        } else {
+          transmission.CheckSrcPort(); // !REPLY setting default port back to sockaddr_in struct
+        }
+        transmission.ClearWaitingForReply();
+        if (!commands.empty()) {
+          HandleCommand(commands.front(), transmission);
+          commands.pop();
+        }
+      }
+    } else if (packetType == Packet::Type::ERR) {
+      SendByePacket(transmission);
+    } else { // received unexpected packet
+      string errMsg = "Got packet " + Packet::type_str.at(packetType) + ", expected REPLY, CONFIRM or ERR packet.";
+      io::printInternalError(errMsg);
+      SendErrorPacket(errMsg, transmission);
+    }
+  } catch (const std::logic_error &e) { // UNKNOWN Packet
+    io::dbgError(e.what());
+    io::printInternalError("Unknown packet was received.");
+    SendByePacket(transmission);
   }
 }
 
-void UDP_Session::HandleSessionAuthorized(Command cmd, UDP_Transmission & transmission) {
-
+void UDP_Session::HandleSessionAuthorized(queue<string> commands, UDP_Transmission & transmission) {
+  if(!transmission.ReceivePacketCheckSrcPort()) {
+    return;
+  }
+  try {
+    // checking received packets
+    auto packet = ReadIncomingPacket(transmission.GetReceivedBuffer());
+    Packet::Type packetType = packet->GetPacketType();
+    if(packet->AnyError()){
+      io::printInternalError(packet->StrError());
+    }
+    if(UDP_Packet::Errors::E_MISSING_MSG_ID & packet->GetErrors()){
+      SendByePacket(transmission);
+      return;
+    }
+    if (packetType != Packet::Type::CONFIRM) {
+      if(lastReceivedMsgID < packet->GetMsgId()){
+        SetLastReceivedMsgID(packet->GetMsgId());
+        UDP_Session::PrintReceivedPacket(packet.get());
+      }
+      auto confPacket = CreateConfirmPacket(packet->GetMsgId());
+      transmission.SendPacket(confPacket->GetBuffer());
+    } else { // CONFIRM packet received
+      if(packet->GetMsgId() > msgId){ // refMsgId not corresponding to any sent packet
+        string errMsg = "Received CONFIRM packet not referencing any sent packet.";
+        io::printInternalError(errMsg);
+        SendErrorPacket(errMsg, transmission);
+        return;
+      }
+      else if (packet->GetMsgId() == transmission.GetSentPacketMsgID()) {
+        transmission.ClearPacketToBeSent();
+        if(!commands.empty() && !transmission.IsWaitingReply()) {
+          HandleCommand(commands.front(), transmission);
+          commands.pop();
+        }
+      }
+    }
+    if(packet->AnyError()){
+      SendErrorPacket(packet->StrError(), transmission);
+      return;
+    }
+    if (packetType == Packet::Type::REPLY) {
+      auto replyPacket = dynamic_cast<UDP_REPLY_Packet *>(packet.get());
+      if(replyPacket->GetRefMsgId() > transmission.GetSentPacketMsgID()){
+        string errMsg = "REPLY packet not referencing JOIN packet.";
+        io::printInternalError(errMsg);
+        SendErrorPacket(errMsg, transmission);
+        return;
+      } else if(replyPacket->GetRefMsgId() == transmission.GetSentPacketMsgID()){
+        transmission.ClearWaitingForReply();
+        if(!commands.empty() && !transmission.IsSending()){
+          HandleCommand(commands.front(), transmission);
+          commands.pop();
+        }
+      }
+    } else if (packetType == Packet::Type::ERR) {
+      SendByePacket(transmission);
+    } else if(packetType == Packet::Type::BYE) {
+      state = end;
+    } else { // received unexpected packet
+      string errMsg = "Got packet " + Packet::type_str.at(packetType) + ", expected REPLY, CONFIRM or ERR packet.";
+      io::printInternalError(errMsg);
+      SendErrorPacket(errMsg, transmission);
+    }
+  } catch (const std::logic_error &e) { // UNKNOWN Packet
+    io::dbgError(e.what());
+    string errMsg = "Unknown packet was received.";
+    io::printInternalError(errMsg);
+    SendErrorPacket(errMsg, transmission);
+  }
 }
 
 void UDP_Session::HandleSessionError(UDP_Transmission & transmission) {
@@ -165,6 +245,22 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
   state = end;
 }
 
+void UDP_Session::SendByePacket(UDP_Transmission &transmission) {
+  state = bye;
+  auto byePacket = CreateByePacket();
+  transmission.ClearWaitingForReply();
+  transmission.SetPacketToBeSend(std::move(byePacket));
+  transmission.SendPacketWithTries();
+}
+
+void UDP_Session::SendErrorPacket(const std::string &errMsg, UDP_Transmission &transmission) {
+  state = error;
+  auto errorPacket = CreateErrPacket(errMsg);
+  transmission.ClearWaitingForReply();
+  transmission.SetPacketToBeSend(std::move(errorPacket));
+  transmission.SendPacketWithTries();
+}
+
 unique_ptr<UDP_ERR_Packet> UDP_Session::CreateErrPacket() {
   auto err_packet = make_unique<UDP_ERR_Packet>(msgId, displayName, errorMsg);
   err_packet->WritePacketContent();
@@ -177,38 +273,38 @@ unique_ptr<UDP_ERR_Packet> UDP_Session::CreateErrPacket() {
 UDP_Session::UDP_Session()= default;
 
 unique_ptr<UDP_AUTH_Packet> UDP_Session::CreateAuthPacket(const std::string &username, const string & display_name, const std::string &secret) {
+  msgId++;
   auto auth_packet = make_unique<UDP_AUTH_Packet>(msgId, username, display_name, secret);
   auth_packet->WritePacketContent();
   displayName = display_name;
-  msgId++;
   return auth_packet;
 }
 
 unique_ptr<UDP_JOIN_Packet> UDP_Session::CreateJoinPacket(const std::string &channelID) {
+  msgId++;
   auto join_packet = make_unique<UDP_JOIN_Packet>(msgId, channelID, displayName);
   join_packet->WritePacketContent();
-  msgId++;
   return join_packet;
 }
 
 unique_ptr<UDP_MSG_Packet> UDP_Session::CreateMsgPacket(const std::string &msg) {
+  msgId++;
   auto msg_packet = make_unique<UDP_MSG_Packet>(msgId, displayName, msg);
   msg_packet->WritePacketContent();
-  msgId++;
   return msg_packet;
 }
 
 unique_ptr<UDP_ERR_Packet> UDP_Session::CreateErrPacket(const std::string &errmsg) {
+  msgId++;
   auto err_packet = make_unique<UDP_ERR_Packet>(msgId, displayName, errmsg);
   err_packet->WritePacketContent();
-  msgId++;
   return err_packet;
 }
 
 unique_ptr<UDP_BYE_Packet> UDP_Session::CreateByePacket() {
+  msgId++;
   auto bye_packet = make_unique<UDP_BYE_Packet>(msgId);
   bye_packet->WritePacketContent();
-  msgId++;
   return bye_packet;
 }
 
@@ -277,11 +373,9 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
         if(transmission.IsGood()){
           transmission.SendPacketWithTries();
         } else if(sessionState == start){
-          session.state = bye;
           io::printInternalError("Server is not responding.");
-          auto byePacket = session.CreateByePacket();
-          transmission.SetPacketToBeSend(std::move(byePacket));
-          transmission.SendPacketWithTries();
+          session.SendByePacket(transmission);
+          return;
         } else if(sessionState == authorized){
 
         } else if(sessionState == State::error){
@@ -292,11 +386,17 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
         } else if(sessionState == end){
 
         }
+      } else if(transmission.IsWaitingReply()){
+        if(transmission.IsGood()){
+          transmission.DecreseTries();
+        } else {
+          transmission.ClearWaitingForReply();
+          session.SendByePacket(transmission);
+        }
       } else if(!commands.empty()){
         session.HandleCommand(commands.front(), transmission);
         commands.pop();
       }
-      continue;
     } else { // some of the file descriptors is ready to be read
       if (pollFds[0].revents & POLLIN) { // read commands
         if (pollFds[0].revents & POLLHUP) { // read all commands redirected from file to stdin
@@ -305,23 +405,21 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
           io::readLineFromStdin(commands);
         }
         // test if some packet is not already being sent
-        if(!transmission.IsSending()) {
+        if(!transmission.IsSending() && !transmission.IsWaitingReply()) {
           session.HandleCommand(commands.front(), transmission);
           commands.pop();
         }
       }
       if (pollFds[1].revents & POLLIN) { // receive packet
-
+        if(sessionState == start){
+          session.HandleSessionStart(commands, transmission);
+        } else if(sessionState == authorized){
+          session.HandleSessionAuthorized(commands, transmission);
+        }
       }
     }
 
 
-    // states which needs input from user
-    if(sessionState == start){
-      //session.HandleSessionStart(cmd, transmission);
-    } else if(sessionState == authorized){
-      //session.HandleSessionAuthorized(cmd, transmission);
-    }
     sessionState = session.GetState();
     // states of Session which does not needs any commands from user
     if(sessionState == error){
@@ -332,18 +430,12 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   }
 }
 
-void UDP_Session::PrintReceivedPacket(const vector<unsigned char> & buff) {
-  unique_ptr<UDP_Packet> receive_packet;
-  try {
-    receive_packet = ReadIncomingPacket(buff);
-  } catch (const std::logic_error & e){
-    io::dbgError("Incoming Packet, " + string(e.what()));
-  }
-  if(auto replyPacket = dynamic_cast<UDP_REPLY_Packet*>(receive_packet.get())){
+void UDP_Session::PrintReceivedPacket(UDP_Packet* receivedPacket) {
+  if(auto replyPacket = dynamic_cast<UDP_REPLY_Packet*>(receivedPacket)){
     replyPacket->PrintPacket();
-  } else if(auto msgPacket = dynamic_cast<UDP_MSG_Packet*>(receive_packet.get())){
+  } else if(auto msgPacket = dynamic_cast<UDP_MSG_Packet*>(receivedPacket)){
     msgPacket->PrintPacket();
-  } else if(auto errPacket = dynamic_cast<UDP_ERR_Packet*>(receive_packet.get())){
+  } else if(auto errPacket = dynamic_cast<UDP_ERR_Packet*>(receivedPacket)){
     errPacket->PrintPacket();
   }
 }

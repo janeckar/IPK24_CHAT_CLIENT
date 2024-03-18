@@ -30,7 +30,7 @@ class UDP_Session {
         end        = 4
     };
   private:
-    uint16_t msgId = 0;
+    uint16_t msgId = -1;
     uint16_t lastReceivedMsgID = 0;
     string displayName;
     string errorMsg;
@@ -43,10 +43,12 @@ class UDP_Session {
      * @param transmission reference to a transmission class
      */
     void HandleCommand(const string & strCmd, UDP_Transmission & transmission);
-    void HandleSessionStart(Command cmd, UDP_Transmission & transmission);
-    void HandleSessionAuthorized(Command cmd, UDP_Transmission & transmission);
+    void HandleSessionStart(std::queue<std::string> commands, UDP_Transmission & transmission);
+    void HandleSessionAuthorized(queue<string> commands, UDP_Transmission & transmission);
     void HandleSessionError(UDP_Transmission & transmission);
     void HandleSessionBye(UDP_Transmission & transmission);
+    void SendByePacket(UDP_Transmission & transmission);
+    void SendErrorPacket(const string & errMsg, UDP_Transmission & transmission);
     unique_ptr<UDP_ERR_Packet> CreateErrPacket();
   public:
     UDP_Session();
@@ -71,7 +73,7 @@ class UDP_Session {
      */
     static std::unique_ptr<UDP_Packet> ReadIncomingPacket(const vector<unsigned char> & buffer);
     static void Start(ArgsClient args, int sockfd);
-    static void PrintReceivedPacket(const vector<unsigned char> & buff);
+    static void PrintReceivedPacket(UDP_Packet* receivedPacket);
 };
 
 
