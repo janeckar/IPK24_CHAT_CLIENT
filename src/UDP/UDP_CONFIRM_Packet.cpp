@@ -6,13 +6,14 @@
 
 #include "../../include/UDP/UDP_Packet.h"
 #include "../../include/UDP/UDP_CONFIRM_Packet.h"
+#include "../../include/IO.h"
 
 UDP_CONFIRM_Packet::UDP_CONFIRM_Packet(unsigned short msgId) {
   msg_id = msgId;
 }
 
 UDP_CONFIRM_Packet::UDP_CONFIRM_Packet(const vector<unsigned char> &new_buffer) {
-  buffer = buffer;
+  buffer = new_buffer;
 }
 
 void UDP_CONFIRM_Packet::WritePacketContent() {
@@ -30,4 +31,8 @@ void UDP_CONFIRM_Packet::ReadPacketContent() {
   const unsigned char* data = buffer.data();
   ReadType(data, cur_size);
   msg_id = ReadMsgId(&data, cur_size);
+}
+
+void UDP_CONFIRM_Packet::PrintPacket() {
+  io::printConfirm(msg_id);
 }

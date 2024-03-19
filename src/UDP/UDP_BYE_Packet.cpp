@@ -11,7 +11,7 @@ UDP_BYE_Packet::UDP_BYE_Packet(unsigned short msgId) {
 }
 
 UDP_BYE_Packet::UDP_BYE_Packet(const vector<unsigned char> &new_buffer) {
-  buffer = buffer;
+  buffer = new_buffer;
 }
 
 void UDP_BYE_Packet::WritePacketContent() {

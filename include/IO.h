@@ -9,20 +9,23 @@
 
 #include <queue>
 #include <string>
+#include "Command.h"
 
 namespace io {
+  const bool debug = true; // TODO before release set to false
   // output
   void printIncomingError(const std::string & displayName, const std::string & messageContent);
   void printInternalError(const std::string & errorMsg);
   void printMessage(const std::string & displayName, const std::string & messageContent);
   void printReply(bool result, const std::string & reason);
+  void printConfirm(uint16_t refMsgID);
   void printCommandHelp();
   void exitInternalError(const std::string & error);
   void dbgError(const std::string & error);
 
   // input
-  void readRedirectedFileToStdin(std::queue<std::string> & lines);
-  void readLineFromStdin(std::queue<std::string> & lines);
+  void readRedirectedFileToStdin(Command & commands, short & pollEvents);
+  void readLineFromStdin(Command & commands, short & pollEvents);
 }
 
 

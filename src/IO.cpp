@@ -6,11 +6,11 @@
 
 #include <iostream>
 #include <sstream>
+#include <poll.h>
 #include "../include/IO.h"
 
 using namespace std;
 
-const bool debug = true; // TODO before release set to false
 const int BUFFER_SIZE = 100;
 
 void io::printInternalError(const std::string &errorMsg) {
@@ -31,6 +31,10 @@ void io::printReply(bool result, const std::string &reason) {
   } else {
     cerr << "Failure: " << reason << endl;
   }
+}
+
+void io::printConfirm(uint16_t refMsgID) {
+  cerr << "CONFIRM: refMsgID=" << refMsgID << endl;
 }
 
 void io::printCommandHelp(){
@@ -55,7 +59,7 @@ void io::dbgError(const std::string &error) {
   }
 }
 
-void io::readRedirectedFileToStdin(std::queue<std::string> & lines) {
+void io::readRedirectedFileToStdin(Command & commands, short & pollEvents) {
   stringstream file;
   string line;
   char buffer[BUFFER_SIZE];
@@ -65,12 +69,19 @@ void io::readRedirectedFileToStdin(std::queue<std::string> & lines) {
   } while (cin.gcount() == BUFFER_SIZE);
   // push all lines into queue
   while (getline(file, line)) {
-    lines.push(line);
+    commands.Push(line);
   }
+  commands.SetEndOfFile();
+  pollEvents = POLLREMOVE;
 }
 
-void io::readLineFromStdin(std::queue<std::string> & lines) {
+void io::readLineFromStdin(Command & commands, short & pollEvents) {
   string line;
-  getline(cin, line);
-  lines.push(line);
+  getline(cin, line); // todo end of line handle
+  if(cin.eof()) {
+    pollEvents = POLLREMOVE;
+    commands.SetEndOfFile();
+  } else {
+    commands.Push(line);
+  }
 }

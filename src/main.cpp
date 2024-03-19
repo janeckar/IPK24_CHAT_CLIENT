@@ -15,38 +15,48 @@ using namespace std;
 
 int main(int argc, char *argv[]) {
   // test body
-  string allLines;
-  struct pollfd pollFileDescriptors[1];
-  pollFileDescriptors[0].fd = STDIN_FILENO;
-  pollFileDescriptors[0].events = POLLIN;
-  queue<string> commands;
-  while(poll(pollFileDescriptors, 1, 25) >= 0){
-    if(pollFileDescriptors[0].revents & POLLIN) {
-      if(pollFileDescriptors[0].revents & POLLHUP) {
-        stringstream file;
-        const int bufferSize = 5;
-        char buffer[bufferSize];
-        do {
-          cin.read(buffer, bufferSize);
-          file.write(buffer, cin.gcount());
-        } while (cin.gcount() == bufferSize);
-        string strCommand;
-        while(getline(file, strCommand)){
-          commands.push(strCommand);
-        }
-        while(!commands.empty()){
-          cout << commands.front() << endl;
-          commands.pop();
-        }
-        return 2;
-      }
-      string line;
-      getline(cin, line);
-      cerr << line << endl;
-    }
-  }
-
-  return 0;
+//  string allLines;
+//  struct pollfd pollFileDescriptors[1];
+//  pollFileDescriptors[0].fd = STDIN_FILENO;
+//  pollFileDescriptors[0].events = POLLIN;
+//  queue<string> commands;
+//  while(poll(pollFileDescriptors, 1, 25) >= 0){
+//    if(pollFileDescriptors[0].revents & POLLERR){
+//      cerr << "Error ocurred" << endl;
+//    }
+//    if(pollFileDescriptors[0].revents & POLLIN) {
+//      if(pollFileDescriptors[0].revents & POLLHUP) {
+//        cout << "Got here" << endl;
+//        stringstream file;
+//        const int bufferSize = 5;
+//        char buffer[bufferSize];
+//        do {
+//          cin.read(buffer, bufferSize);
+//          file.write(buffer, cin.gcount());
+//        } while (cin.gcount() == bufferSize);
+//        string strCommand;
+//        while(getline(file, strCommand)){
+//          commands.push(strCommand);
+//        }
+//        while(!commands.empty()){
+//          cout << commands.front() << endl;
+//          commands.pop();
+//        }
+//        return 2;
+//      }
+//      string line;
+//      cout << "GetLine" << endl;
+//      getline(cin, line);
+//      if(cin.eof()){
+//        pollFileDescriptors[0].events = POLLREMOVE;
+//        cout << "EOF" << endl;
+//      } else {
+//        cerr << line << endl;
+//      }
+//    }
+//  }
+//
+//  return 0;
 
 
 
@@ -64,7 +74,7 @@ int main(int argc, char *argv[]) {
 
   close(sock);
 
-
+  return 0;
 
   UDP_MSG_Packet packet(9, "Temeraire", "Welcome in our intro");
   packet.PrintPacket();

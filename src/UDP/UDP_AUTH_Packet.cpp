@@ -5,6 +5,7 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../../include/UDP/UDP_AUTH_Packet.h"
+#include "../../include/IO.h"
 
 UDP_AUTH_Packet::UDP_AUTH_Packet(unsigned short msgId, const std::string &userName, const std::string &displayName,
                                  const std::string &secret) {
@@ -39,4 +40,8 @@ void UDP_AUTH_Packet::ReadPacketContent() {
   username = ReadUsername(data, cur_size);
   display_name = ReadDisplayName(data, cur_size);
   secret = ReadSecret(data, cur_size);
+}
+
+void UDP_AUTH_Packet::PrintPacket() {
+  io::printAuthPacket();
 }

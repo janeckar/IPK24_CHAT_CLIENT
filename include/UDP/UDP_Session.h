@@ -8,6 +8,7 @@
 #define IPK24_CHAT_CLIENT_UDP_SESSION_H
 
 #include <memory>
+#include <queue>
 #include "../arg_parse.h"
 #include "../UDP/UDP_AUTH_Packet.h"
 #include "../UDP/UDP_JOIN_Packet.h"
@@ -42,11 +43,12 @@ class UDP_Session {
      * so it is possible to retransmit this packet if no packet is received
      * @param transmission reference to a transmission class
      */
-    void HandleCommand(const string & strCmd, UDP_Transmission & transmission);
-    void HandleSessionStart(std::queue<std::string> commands, UDP_Transmission & transmission);
-    void HandleSessionAuthorized(queue<string> commands, UDP_Transmission & transmission);
+    void HandleCommand(Command & strCmd, UDP_Transmission & transmission);
+    void HandleSessionStart(Command & commands, UDP_Transmission & transmission);
+    void HandleSessionAuthorized(Command & commands, UDP_Transmission & transmission);
     void HandleSessionError(UDP_Transmission & transmission);
     void HandleSessionBye(UDP_Transmission & transmission);
+    void HandleSessionTimeout(Command & commands, UDP_Transmission & transmission);
     void SendByePacket(UDP_Transmission & transmission);
     void SendErrorPacket(const string & errMsg, UDP_Transmission & transmission);
     unique_ptr<UDP_ERR_Packet> CreateErrPacket();

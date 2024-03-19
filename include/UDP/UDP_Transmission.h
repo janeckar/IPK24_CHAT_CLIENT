@@ -22,6 +22,7 @@
 using namespace std;
 
 const int MAX_PACKET_LENGHT = 1500;
+const int ANY_PORT = 0;
 
 class UDP_Transmission {
   private:
@@ -51,7 +52,8 @@ class UDP_Transmission {
      * Send packet just one time
      * @param buffer packet to be sent
      */
-    void SendPacket(const vector<unsigned char> & buffer);
+    //void SendPacket(const vector<unsigned char> & buffer); //todo
+    void SendPacket(UDP_Packet & packet);
     /**
      * First needs to be used method SetPacketToBeSend and than this method
      */

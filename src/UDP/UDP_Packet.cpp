@@ -174,7 +174,7 @@ void UDP_Packet::AppendStringToBuffer(std::string str) {
 
 string UDP_Packet::StrError() {
   Packet::Type packetType = GetPacketType();
-  string strError = "Packet " + Packet::type_str.at(packetType) + "has incorrect or missing";
+  string strError = "Packet " + Packet::type_str.at(packetType) + " has incorrect or missing";
   uint16_t remaining_errors = errors;
   bool second = false;
   while(remaining_errors != E_NONE){

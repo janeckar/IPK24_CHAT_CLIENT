@@ -82,6 +82,26 @@ void Command::ReadCommand(const std::string & command) {
   }
 }
 
+void Command::Push(const std::string &command) {
+  if(endOfLineFeed){
+    throw std::logic_error("No command should be pushed, EOF reached.");
+  }
+  strCommands.push(command);
+}
+
+bool Command::NextCommand() {
+  bool result = !strCommands.empty();
+  if(result) {
+    ReadCommand(strCommands.front());
+    strCommands.pop();
+  } else if(endOfLineFeed){ // end of line feed reached
+    type = C_BYE;
+    endOfLineFeed = false;
+    result = true;
+  }
+  return result;
+}
+
 void Command::ParseAuthArguments(const string & arguments){
   type = C_AUTH;
   stringstream arg_stream{arguments};

@@ -35,6 +35,18 @@ int connectClientSocket(ArgsClient & args){
     }
 
     if(connect(sock, result_ptr->ai_addr, result_ptr->ai_addrlen) != -1) {
+      if(args.socketType == SOCK_DGRAM) { // bind UDP socket to local address and dynamic port
+        close(sock);
+        if((sock = socket(result_ptr->ai_family, result_ptr->ai_socktype, result_ptr->ai_protocol)) == -1){
+          io::exitInternalError("socket failed.");
+        }
+        sockaddr_in client{.sin_port = ANY_PORT};
+        client.sin_addr.s_addr = htonl(INADDR_ANY);
+        if (bind(sock, (struct sockaddr *) &client, sizeof(client)) == -1) {
+          close(sock);
+          io::exitInternalError("Bind failed.");
+        }
+      }
       auto sa_in = reinterpret_cast<const sockaddr_in*>(result_ptr->ai_addr);
       args.server.sin_addr = sa_in->sin_addr;
       break; // Success

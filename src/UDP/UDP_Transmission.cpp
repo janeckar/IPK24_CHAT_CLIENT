@@ -31,12 +31,15 @@ void UDP_Transmission::ClearPacketToBeSent(){
   sending = false;
 }
 
-void UDP_Transmission::SendPacket(const vector<unsigned char> & buff) {
+void UDP_Transmission::SendPacket(UDP_Packet & packet) {
+  vector<unsigned char> buff = packet.GetBuffer();
   if (sendto(sockfd, buff.data(), buff.size(), 0, (struct sockaddr*) &server, sizeof(server)) == -1){
     close(sockfd);
     io::exitInternalError("Sendto failed.");
   }
-  io::dbgError(inet_ntoa(server.sin_addr));
+  if(io::debug){
+    packet.PrintPacket();
+  }
 }
 
 void UDP_Transmission::SendPacketWithTries() {
