@@ -53,7 +53,7 @@ class UDP_Transmission {
      * @param buffer packet to be sent
      */
     //void SendPacket(const vector<unsigned char> & buffer); //todo
-    void SendPacket(UDP_Packet & packet);
+    void SendPacket(UDP_Packet* packet);
     /**
      * First needs to be used method SetPacketToBeSend and than this method
      */

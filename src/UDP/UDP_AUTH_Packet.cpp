@@ -43,5 +43,5 @@ void UDP_AUTH_Packet::ReadPacketContent() {
 }
 
 void UDP_AUTH_Packet::PrintPacket() {
-  io::printAuthPacket();
+  io::printAuth(msg_id, username, secret, display_name);
 }

@@ -5,6 +5,7 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../../include/UDP/UDP_BYE_Packet.h"
+#include "../../include/IO.h"
 
 UDP_BYE_Packet::UDP_BYE_Packet(unsigned short msgId) {
   msg_id = msgId;
@@ -29,4 +30,8 @@ void UDP_BYE_Packet::ReadPacketContent() {
   const unsigned char* data = buffer.data();
   ReadType(data, cur_size);
   msg_id = ReadMsgId(&data, cur_size);
+}
+
+void UDP_BYE_Packet::PrintPacket() {
+  io::printBye(msg_id);
 }

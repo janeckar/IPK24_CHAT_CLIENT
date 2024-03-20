@@ -5,6 +5,7 @@
  * * * * * * * * * * * * * * * * * * * */
 
 #include "../../include/UDP/UDP_JOIN_Packet.h"
+#include "../../include/IO.h"
 
 UDP_JOIN_Packet::UDP_JOIN_Packet(unsigned short msgId, const string &channelId, const string &displayName) {
   msg_id = msgId;
@@ -35,4 +36,8 @@ void UDP_JOIN_Packet::ReadPacketContent() {
 
 Packet::Type UDP_JOIN_Packet::GetPacketType() {
   return Packet::Type::JOIN;
+}
+
+void UDP_JOIN_Packet::PrintPacket() {
+  io::printJoin(msg_id, channel_id, display_name);
 }

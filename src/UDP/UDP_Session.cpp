@@ -92,7 +92,7 @@ void UDP_Session::HandleSessionStart(Command & cmd, UDP_Transmission & transmiss
         UDP_Session::PrintReceivedPacket(packet.get());
       }
       auto confPacket = CreateConfirmPacket(packet->GetMsgId());
-      transmission.SendPacket(confPacket->GetBuffer());
+      transmission.SendPacket(confPacket.get());
     }
     if(packet->AnyError()){
       state = end;
@@ -164,7 +164,7 @@ void UDP_Session::HandleSessionAuthorized(Command & cmd, UDP_Transmission & tran
         UDP_Session::PrintReceivedPacket(packet.get());
       }
       auto confPacket = CreateConfirmPacket(packet->GetMsgId());
-      transmission.SendPacket(confPacket->GetBuffer());
+      transmission.SendPacket(confPacket.get());
     }
     if(packet->AnyError()){
       SendErrorPacket(packet->StrError(), transmission);
@@ -230,7 +230,7 @@ void UDP_Session::HandleSessionError(UDP_Transmission & transmission) {
         UDP_Session::PrintReceivedPacket(packet.get());
       }
       auto confPacket = CreateConfirmPacket(packet->GetMsgId());
-      transmission.SendPacket(confPacket->GetBuffer());
+      transmission.SendPacket(confPacket.get());
     } else { // CONFIRM packet received
       if(packet->GetMsgId() > msgId){ // refMsgId not corresponding to any sent packet
         return;
@@ -261,7 +261,7 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
         UDP_Session::PrintReceivedPacket(packet.get());
       }
       auto confPacket = CreateConfirmPacket(packet->GetMsgId());
-      transmission.SendPacket(confPacket->GetBuffer());
+      transmission.SendPacket(confPacket.get());
     } else { // CONFIRM packet received
       if(packet->GetMsgId() > msgId){ // refMsgId not corresponding to any sent packet
         return;
@@ -279,19 +279,10 @@ void UDP_Session::HandleSessionTimeout(Command & commands, UDP_Transmission &tra
   if(transmission.IsSending()) {
     if(transmission.IsGood()){
       transmission.SendPacketWithTries();
-    } else if(state == start){
+    } else{
       io::printInternalError("Server is not responding.");
-      SendByePacket(transmission);
-      return;
-    } else if(state == authorized){
-      //todo
-    } else if(state == State::error){
-      //todo
-    } else if(state == bye){
       transmission.ClearPacketToBeSent();
       state = end;
-    } else if(state == end){
-      //todo
     }
   } else if(transmission.IsWaitingReply()) {
     if (transmission.IsGood()) {

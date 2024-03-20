@@ -19,6 +19,10 @@ namespace io {
   void printMessage(const std::string & displayName, const std::string & messageContent);
   void printReply(bool result, const std::string & reason);
   void printConfirm(uint16_t refMsgID);
+  void printAuth(uint16_t msgID, const std::string & username, const std::string & secret, const std::string & displayName);
+  void printJoin(uint16_t msgID, const std::string & channelID, const std::string & displayName);
+  void printBye(uint16_t msgID);
+  void printSentPrefix();
   void printCommandHelp();
   void exitInternalError(const std::string & error);
   void dbgError(const std::string & error);

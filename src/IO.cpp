@@ -33,8 +33,26 @@ void io::printReply(bool result, const std::string &reason) {
   }
 }
 
+
+
 void io::printConfirm(uint16_t refMsgID) {
-  cerr << "CONFIRM: refMsgID=" << refMsgID << endl;
+  cerr << "|CONFIRM|" << refMsgID << "|" << endl;
+}
+
+void io::printAuth(uint16_t msgID, const std::string &username, const std::string &secret, const std::string &displayName) {
+  cerr << "|AUTH|" << msgID << "| Username: " << username << ", Secret: " << secret << "DisplayName: " << displayName << endl;
+}
+
+void io::printJoin(uint16_t msgID, const std::string &channelID, const std::string & displayName) {
+  cerr << "|JOIN|" << msgID << "| ChannelID: " << channelID << "DisplayName: " << displayName << endl;
+}
+
+void io::printBye(uint16_t msgID) {
+  cerr << "|BYE|" << msgID << "|" << endl;
+}
+
+void io::printSentPrefix() {
+  cerr << ">>";
 }
 
 void io::printCommandHelp(){

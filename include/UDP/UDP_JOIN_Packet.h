@@ -22,6 +22,7 @@ class UDP_JOIN_Packet : public UDP_Packet {
     void WritePacketContent() override;
     void ReadPacketContent() override;
     Type GetPacketType() override;
+    void PrintPacket() override;
 };
 
 

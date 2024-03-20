@@ -31,14 +31,15 @@ void UDP_Transmission::ClearPacketToBeSent(){
   sending = false;
 }
 
-void UDP_Transmission::SendPacket(UDP_Packet & packet) {
-  vector<unsigned char> buff = packet.GetBuffer();
+void UDP_Transmission::SendPacket(UDP_Packet* packet) {
+  vector<unsigned char> buff = packet->GetBuffer();
   if (sendto(sockfd, buff.data(), buff.size(), 0, (struct sockaddr*) &server, sizeof(server)) == -1){
     close(sockfd);
     io::exitInternalError("Sendto failed.");
   }
   if(io::debug){
-    packet.PrintPacket();
+    io::printSentPrefix();
+    packet->PrintPacket();
   }
 }
 
@@ -47,7 +48,7 @@ void UDP_Transmission::SendPacketWithTries() {
     throw std::logic_error("SendPacketWithTries has nothing to send or Tries were depleted.");
   }
   tries--;
-  SendPacket(sentPacket->GetBuffer());
+  SendPacket(sentPacket.get());
 }
 
 bool UDP_Transmission::ReceivePacket(){
