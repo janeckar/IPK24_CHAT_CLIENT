@@ -28,7 +28,7 @@ namespace io {
   void dbgError(const std::string & error);
 
   // input
-  void readRedirectedFileToStdin(Command & commands, short & pollEvents);
+  void readRedirectedFileToStdin(Command & commands);
   void readLineFromStdin(Command & commands, short & pollEvents);
 }
 

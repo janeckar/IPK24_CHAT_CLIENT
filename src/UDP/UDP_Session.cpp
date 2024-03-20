@@ -414,12 +414,13 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   UDP_Session session;
   UDP_Session::State sessionState;
   Command cmds;
-
   int pollResult;
+  int pollSize = NUM_OF_FILE_DESCRIPTORS;
   pollfd pollFds[NUM_OF_FILE_DESCRIPTORS] = {{.fd = STDIN_FILENO, .events = POLLIN},
                                              {.fd = sockfd, .events = POLLIN}};
+  pollfd* pollFdPtr = pollFds;
   while((sessionState = session.GetState()) != end) {
-    pollResult = poll(pollFds, NUM_OF_FILE_DESCRIPTORS, args.udp_timeout);
+    pollResult = poll(pollFdPtr, pollSize, args.udp_timeout);
     if(pollResult == -1){
       close(sockfd);
       io::exitInternalError("poll function failed.");
@@ -428,8 +429,11 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
     } else { // some of the file descriptors is ready to be read
       if (pollFds[0].revents & POLLIN) { // read commands
         if (pollFds[0].revents & POLLHUP) { // read all commands redirected from file to stdin
-          io::readRedirectedFileToStdin(cmds, pollFds[0].events);
+          io::readRedirectedFileToStdin(cmds);
           io::dbgError("Reads from file.");
+          pollFds[0].revents = 0;
+          ++pollFdPtr;
+          --pollSize;
         } else { // commands from real user
           io::dbgError("Reads from user.");
           io::readLineFromStdin(cmds, pollFds[0].events);
@@ -446,9 +450,9 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
         } else if(sessionState == authorized){
           session.HandleSessionAuthorized(cmds, transmission);
         } else if(sessionState == error){ // just cares only for one specific CONFIRM no more errors returned if some occur
-          session.HandleSessionError(transmission); //todo
+          session.HandleSessionError(transmission);
         } else if(sessionState == bye){ // just cares only for one specific CONFIRM no more errors returned if some occur
-          session.HandleSessionBye(transmission); //todo
+          session.HandleSessionBye(transmission);
         }
       }
     }

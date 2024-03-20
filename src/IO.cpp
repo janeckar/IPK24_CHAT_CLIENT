@@ -37,18 +37,16 @@ void io::printReply(bool result, const std::string &reason) {
   }
 }
 
-
-
 void io::printConfirm(uint16_t refMsgID) {
   cerr << "|CONFIRM|" << refMsgID << "|" << endl;
 }
 
 void io::printAuth(uint16_t msgID, const std::string &username, const std::string &secret, const std::string &displayName) {
-  cerr << "|AUTH|" << msgID << "| Username: " << username << ", Secret: " << secret << "DisplayName: " << displayName << endl;
+  cerr << "|AUTH|" << msgID << "| Username: " << username << ", Secret: " << secret << ", DisplayName: " << displayName << endl;
 }
 
 void io::printJoin(uint16_t msgID, const std::string &channelID, const std::string & displayName) {
-  cerr << "|JOIN|" << msgID << "| ChannelID: " << channelID << "DisplayName: " << displayName << endl;
+  cerr << "|JOIN|" << msgID << "| ChannelID: " << channelID << ", DisplayName: " << displayName << endl;
 }
 
 void io::printBye(uint16_t msgID) {
@@ -81,7 +79,7 @@ void io::dbgError(const std::string &error) {
   }
 }
 
-void io::readRedirectedFileToStdin(Command & commands, short & pollEvents) {
+void io::readRedirectedFileToStdin(Command & commands) {
   stringstream file;
   string line;
   char buffer[BUFFER_SIZE];
@@ -94,7 +92,6 @@ void io::readRedirectedFileToStdin(Command & commands, short & pollEvents) {
     commands.Push(line);
   }
   commands.SetEndOfFile();
-  pollEvents = POLLREMOVE;
 }
 
 void io::readLineFromStdin(Command & commands, short & pollEvents) {
@@ -102,7 +99,7 @@ void io::readLineFromStdin(Command & commands, short & pollEvents) {
   getline(cin, line); // todo end of line handle
   commands.Push(line);
   if(cin.eof()) {
-    pollEvents = POLLREMOVE;
     commands.SetEndOfFile();
+    pollEvents = POLLREMOVE;
   }
 }
