@@ -22,7 +22,11 @@ void io::printIncomingError(const std::string &displayName, const std::string &m
 }
 
 void io::printMessage(const std::string &displayName, const std::string &messageContent) {
-  cout << displayName << ": " << messageContent << endl;
+  if(!debug) {
+    cout << displayName << ": " << messageContent << endl;
+  } else {
+    cerr << displayName << ": " << messageContent << endl;
+  }
 }
 
 void io::printReply(bool result, const std::string &reason) {
@@ -96,10 +100,9 @@ void io::readRedirectedFileToStdin(Command & commands, short & pollEvents) {
 void io::readLineFromStdin(Command & commands, short & pollEvents) {
   string line;
   getline(cin, line); // todo end of line handle
+  commands.Push(line);
   if(cin.eof()) {
     pollEvents = POLLREMOVE;
     commands.SetEndOfFile();
-  } else {
-    commands.Push(line);
   }
 }

@@ -87,7 +87,7 @@ void UDP_Session::HandleSessionStart(Command & cmd, UDP_Transmission & transmiss
       return;
     }
     if (packetType != Packet::Type::CONFIRM) {
-      if(lastReceivedMsgID < packet->GetMsgId()){
+      if(receivedMsgIDs.find(packet->GetMsgId()) == receivedMsgIDs.end()){
         SetLastReceivedMsgID(packet->GetMsgId());
         UDP_Session::PrintReceivedPacket(packet.get());
       }
@@ -151,56 +151,59 @@ void UDP_Session::HandleSessionAuthorized(Command & cmd, UDP_Transmission & tran
     // checking received packets
     auto packet = ReadIncomingPacket(transmission.GetReceivedBuffer());
     Packet::Type packetType = packet->GetPacketType();
-    if(packet->AnyError()){
+    if (packet->AnyError()) {
       io::printInternalError(packet->StrError());
     }
-    if(UDP_Packet::Errors::E_MISSING_MSG_ID & packet->GetErrors()){
+    if (UDP_Packet::Errors::E_MISSING_MSG_ID & packet->GetErrors()) {
       SendErrorPacket(packet->StrError(), transmission);
       return;
     }
     if (packetType != Packet::Type::CONFIRM) {
-      if(lastReceivedMsgID < packet->GetMsgId()){
+      if (receivedMsgIDs.find(packet->GetMsgId()) == receivedMsgIDs.end()) {
         SetLastReceivedMsgID(packet->GetMsgId());
         UDP_Session::PrintReceivedPacket(packet.get());
       }
       auto confPacket = CreateConfirmPacket(packet->GetMsgId());
       transmission.SendPacket(confPacket.get());
     }
-    if(packet->AnyError()){
+    if (packet->AnyError()) {
       SendErrorPacket(packet->StrError(), transmission);
       return;
     }
     if (packetType == Packet::Type::CONFIRM) { // CONFIRM packet received
-      if(packet->GetMsgId() > msgId){ // refMsgId not corresponding to any sent packet
+      if (packet->GetMsgId() > msgId) { // refMsgId not corresponding to any sent packet
         string errMsg = "Received CONFIRM packet not referencing any sent packet.";
         io::printInternalError(errMsg);
         SendErrorPacket(errMsg, transmission);
         return;
-      }
-      else if (packet->GetMsgId() == transmission.GetSentPacketMsgID()) {
+      } else if (packet->GetMsgId() == transmission.GetSentPacketMsgID()) {
         transmission.ClearPacketToBeSent();
-        if(!transmission.IsWaitingReply() && cmd.NextCommand()) {
+        if (!transmission.IsWaitingReply() && cmd.NextCommand()) {
           HandleCommand(cmd, transmission);
         }
       }
     } else if (packetType == Packet::Type::REPLY) {
       auto replyPacket = dynamic_cast<UDP_REPLY_Packet *>(packet.get());
-      if(replyPacket->GetRefMsgId() > transmission.GetSentPacketMsgID()){
+      if (replyPacket->GetRefMsgId() > transmission.GetSentPacketMsgID()) {
         string errMsg = "REPLY packet not referencing JOIN packet.";
         io::printInternalError(errMsg);
         SendErrorPacket(errMsg, transmission);
         return;
-      } else if(replyPacket->GetRefMsgId() == transmission.GetSentPacketMsgID()){
+      } else if (replyPacket->GetRefMsgId() == transmission.GetSentPacketMsgID()) {
         transmission.ClearWaitingForReply();
-        if(!transmission.IsSending() && cmd.NextCommand()){
+        if (!transmission.IsSending() && cmd.NextCommand()) {
           HandleCommand(cmd, transmission);
         }
+      }
+    } else if(packetType == Packet::Type::MSG) {
+      if(!transmission.IsSending() && !transmission.IsWaitingReply() && cmd.NextCommand()){
+        HandleCommand(cmd, transmission);
       }
     } else if (packetType == Packet::Type::ERR) {
       SendByePacket(transmission);
     } else if(packetType == Packet::Type::BYE) {
       state = end;
-    } else if(packetType != Packet::Type::MSG) { // received unexpected packet
+    } else { // received unexpected packet
       string errMsg = "Got packet " + Packet::type_str.at(packetType) + ", expected REPLY, CONFIRM or ERR packet.";
       io::printInternalError(errMsg);
       SendErrorPacket(errMsg, transmission);
@@ -225,7 +228,7 @@ void UDP_Session::HandleSessionError(UDP_Transmission & transmission) {
       return;
     }
     if (packetType != Packet::Type::CONFIRM) {
-      if(lastReceivedMsgID < packet->GetMsgId()){
+      if(receivedMsgIDs.find(packet->GetMsgId()) == receivedMsgIDs.end()){
         SetLastReceivedMsgID(packet->GetMsgId());
         UDP_Session::PrintReceivedPacket(packet.get());
       }
@@ -256,7 +259,7 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
       return;
     }
     if (packetType != Packet::Type::CONFIRM) {
-      if(lastReceivedMsgID < packet->GetMsgId()){
+      if(receivedMsgIDs.find(packet->GetMsgId()) == receivedMsgIDs.end()){
         SetLastReceivedMsgID(packet->GetMsgId());
         UDP_Session::PrintReceivedPacket(packet.get());
       }
@@ -411,8 +414,6 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   UDP_Session session;
   UDP_Session::State sessionState;
   Command cmds;
-  queue<string> commands;
-  bool endOfFile = false;
 
   int pollResult;
   pollfd pollFds[NUM_OF_FILE_DESCRIPTORS] = {{.fd = STDIN_FILENO, .events = POLLIN},
@@ -428,7 +429,9 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
       if (pollFds[0].revents & POLLIN) { // read commands
         if (pollFds[0].revents & POLLHUP) { // read all commands redirected from file to stdin
           io::readRedirectedFileToStdin(cmds, pollFds[0].events);
+          io::dbgError("Reads from file.");
         } else { // commands from real user
+          io::dbgError("Reads from user.");
           io::readLineFromStdin(cmds, pollFds[0].events);
         }
         // test if some packet is not already being sent

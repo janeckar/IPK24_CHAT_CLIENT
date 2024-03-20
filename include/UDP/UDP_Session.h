@@ -9,6 +9,7 @@
 
 #include <memory>
 #include <queue>
+#include <unordered_set>
 #include "../arg_parse.h"
 #include "../UDP/UDP_AUTH_Packet.h"
 #include "../UDP/UDP_JOIN_Packet.h"
@@ -32,7 +33,7 @@ class UDP_Session {
     };
   private:
     uint16_t msgId = -1;
-    uint16_t lastReceivedMsgID = 0;
+    std::unordered_set<uint16_t> receivedMsgIDs;
     string displayName;
     string errorMsg;
     State state = start;
@@ -55,8 +56,7 @@ class UDP_Session {
   public:
     UDP_Session();
     State GetState() { return state; };
-    uint16_t GetLastReceivedMsgID() { return lastReceivedMsgID; };
-    void SetLastReceivedMsgID(uint16_t receivedMsgID) { lastReceivedMsgID = receivedMsgID; };
+    void SetLastReceivedMsgID(uint16_t receivedMsgID) { receivedMsgIDs.insert(receivedMsgID); };
     unique_ptr<UDP_AUTH_Packet> CreateAuthPacket(const string & username, const string & display_name, const string & secret);
     unique_ptr<UDP_JOIN_Packet> CreateJoinPacket(const string & channelID);
     unique_ptr<UDP_MSG_Packet> CreateMsgPacket(const string & msg);
