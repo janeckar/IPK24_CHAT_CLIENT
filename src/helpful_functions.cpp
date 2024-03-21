@@ -10,7 +10,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <getopt.h>
-#include "../include/arg_parse.h"
+#include "../include/helpful_functions.h"
 #include "../include/Str.h"
 #include "../include/IO.h"
 
@@ -70,6 +70,9 @@ void setSocketTimeout(const ArgsClient & args, int sockfd){
   }
 }
 
+void signalHandler(int signal){
+  wasSigint = true;
+}
 
 ArgsClient parse_args(int argc, char *argv[]){
   ArgsClient args;

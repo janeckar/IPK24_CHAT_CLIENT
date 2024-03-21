@@ -1,15 +1,19 @@
 #include <iostream>
 #include <unistd.h>
+#include <csignal>
 #include "../include/Str.h"
-#include "../include/arg_parse.h"
+#include "../include/helpful_functions.h"
 #include "../include/Packet.h"
 #include "../include/UDP/UDP_MSG_Packet.h"
 #include "../include/UDP/UDP_Session.h"
 
 using namespace std;
+bool wasSigint = false;
 
 int main(int argc, char *argv[]) {
   // main body
+  signal(SIGINT, signalHandler);
+
   ArgsClient args;
   args = parse_args(argc, argv);
   int sock = connectClientSocket(args);

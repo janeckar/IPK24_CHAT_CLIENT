@@ -4,8 +4,8 @@
  * created: 7. 3. 2024                 *
  * * * * * * * * * * * * * * * * * * * */
 
-#ifndef IPK24_CHAT_CLIENT_ARG_PARSE_H
-#define IPK24_CHAT_CLIENT_ARG_PARSE_H
+#ifndef IPK24_CHAT_CLIENT_HELPFUL_FUNCTIONS_H
+#define IPK24_CHAT_CLIENT_HELPFUL_FUNCTIONS_H
 
 #include <unistd.h>
 #include <arpa/inet.h>
@@ -23,6 +23,14 @@ struct ArgsClient {
     int udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
     u_int16_t udp_retransmissions = IPK24CHAT_DEFAULT_RETRANSMISSIONS;
 };
+
+extern bool wasSigint;
+
+/**
+ * If sigint occurs check global variable sig::wasSigint
+ * @param signal only for compatibility
+ */
+void signalHandler(int signal);
 
 /**
  * @brief connects socket and returns it
@@ -57,4 +65,4 @@ void setSocketTimeout(const ArgsClient & args, int sockfd);
  */
 ArgsClient parse_args(int argc, char *argv[]);
 
-#endif //IPK24_CHAT_CLIENT_ARG_PARSE_H
+#endif //IPK24_CHAT_CLIENT_HELPFUL_FUNCTIONS_H

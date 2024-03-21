@@ -4,23 +4,17 @@
  * created: 8. 3. 2024                 *
  * * * * * * * * * * * * * * * * * * * */
 
-#include <iostream>
-#include <chrono>
 #include <queue>
 #include <poll.h>
 #include <sstream>
 #include "../../include/Packet.h"
 #include "../../include/UDP/UDP_Session.h"
-#include "../../include/arg_parse.h"
 #include "../../include/Command.h"
-#include "../../include/UDP/UDP_Transmission.h"
 #include "../../include/IO.h"
 
 using namespace std;
 
 const int NUM_OF_FILE_DESCRIPTORS = 2;
-
-// private
 
 void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
   Command::Type cmdType = cmd.GetType();
@@ -421,7 +415,14 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   pollfd* pollFdPtr = pollFds;
   while((sessionState = session.GetState()) != end) {
     pollResult = poll(pollFdPtr, pollSize, args.udp_timeout);
-    if(pollResult == -1){
+    if(wasSigint) {
+      if (session.state == authorized) {
+        session.SendByePacket(transmission);
+      } else {
+        session.state = end;
+      }
+      wasSigint = false;
+    } else if(pollResult == -1){
       close(sockfd);
       io::exitInternalError("poll function failed.");
     } else if(pollResult == 0) { // timeout occurred

@@ -7,7 +7,7 @@
 #ifndef IPK24_CHAT_CLIENT_TCP_SESSION_H
 #define IPK24_CHAT_CLIENT_TCP_SESSION_H
 
-#include "../arg_parse.h"
+#include "../helpful_functions.h"
 
 class TCP_Session {
   private:
