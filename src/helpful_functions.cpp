@@ -1,0 +1,129 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 7. 3. 2024                 *
+ * * * * * * * * * * * * * * * * * * * */
+
+#include <iostream>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <getopt.h>
+#include "../include/helpful_functions.h"
+#include "../include/Str.h"
+#include "../include/IO.h"
+
+using namespace std;
+
+int connectClientSocket(ArgsClient & args){
+  int sock;
+  addrinfo* result, *result_ptr;
+  addrinfo hints{.ai_family = AF_INET,
+                 .ai_socktype = args.socketType};
+  string str_server_port = to_string(ntohs(args.server.sin_port));
+  int status = getaddrinfo(args.hostname_ipaddress.c_str(), str_server_port.c_str(), &hints, &result);
+  if(status != 0){
+    string err = "getaddrinfo: " + string(gai_strerror(status));
+    io::exitInternalError(err);
+  }
+
+  for(result_ptr = result; result_ptr != nullptr; result_ptr = result_ptr->ai_next){
+    sock = socket(result_ptr->ai_family, result_ptr->ai_socktype, result_ptr->ai_protocol);
+    if(sock == -1) {
+      continue;
+    }
+
+    if(connect(sock, result_ptr->ai_addr, result_ptr->ai_addrlen) != -1) {
+      if(args.socketType == SOCK_DGRAM) { // bind UDP socket to local address and dynamic port
+        close(sock);
+        if((sock = socket(result_ptr->ai_family, result_ptr->ai_socktype, result_ptr->ai_protocol)) == -1){
+          io::exitInternalError("socket failed.");
+        }
+        sockaddr_in client{.sin_port = ANY_PORT};
+        client.sin_addr.s_addr = htonl(INADDR_ANY);
+        if (bind(sock, (struct sockaddr *) &client, sizeof(client)) == -1) {
+          close(sock);
+          io::exitInternalError("Bind failed.");
+        }
+      }
+      auto sa_in = reinterpret_cast<const sockaddr_in*>(result_ptr->ai_addr);
+      args.server.sin_addr = sa_in->sin_addr;
+      break; // Success
+    }
+    close(sock);
+  }
+
+  freeaddrinfo(result);
+
+  if(result_ptr == nullptr){
+    io::exitInternalError("Could not connect.");
+  }
+
+  return sock;
+}
+
+void setSocketTimeout(const ArgsClient & args, int sockfd){
+  timeval timeout{.tv_sec = 0, .tv_usec = args.udp_timeout};
+  if(setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1){
+    io::exitInternalError("Timeout could not be set");
+  }
+}
+
+void signalHandler(int signal){
+  wasSigint = true;
+}
+
+ArgsClient parse_args(int argc, char *argv[]){
+  ArgsClient args;
+  string protocol;
+  const char* opts = "t:s:p:d:r:h";
+  int opt;
+  while ((opt = getopt(argc, argv, opts)) != -1) {
+    switch (opt) {
+      case 't':
+        protocol = str::toLower(optarg);
+        if(protocol == "tcp"){
+          args.socketType = SOCK_STREAM;
+        }
+        else if(protocol == "udp"){
+          args.socketType = SOCK_DGRAM;
+        }
+        else{
+          io::exitInternalError("Invalid transport protocol");
+        }
+        break;
+      case 's':
+        args.hostname_ipaddress = optarg;
+        break;
+      case 'p':
+        args.server.sin_port = htons(stoi(optarg));
+        break;
+      case 'd':
+        args.udp_timeout = stoi(optarg);
+        break;
+      case 'r':
+        args.udp_retransmissions= stoi(optarg);
+        break;
+      case 'h':
+        // Print help message
+        std::cout << "Usage: " << argv[0] << " [options]" << std::endl;
+        std::cout << "Options:" << std::endl;
+        std::cout << "  -t <protocol>    Transport protocol used for connection (tcp or udp)" << std::endl;
+        std::cout << "  -s <address>     Server IP or hostname" << std::endl;
+        std::cout << "  -p <port>        Server port (default: 4567)" << std::endl;
+        std::cout << "  -d <timeout>     UDP confirmation timeout (default: 250)" << std::endl;
+        std::cout << "  -r <retries>     Maximum number of UDP retransmissions (default: 3)" << std::endl;
+        std::cout << "  -h               Prints program help output and exits" << std::endl;
+        exit(EXIT_SUCCESS);
+      default:
+        string err = "Usage: " + string(argv[0]) + " -t <protocol> -s <address> [-p <port>] [-d <timeout>] [-r <retries>] [-h]";
+        io::exitInternalError(err);
+
+    }
+  }
+  if(args.hostname_ipaddress.empty()){
+    io::exitInternalError("No hostname or ipaddress was given.");
+  }
+  return args;
+}

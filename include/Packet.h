@@ -1,0 +1,40 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 14. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#ifndef IPK24_CHAT_CLIENT_PACKET_H
+#define IPK24_CHAT_CLIENT_PACKET_H
+
+#include <vector>
+#include <string>
+#include <map>
+
+using namespace std;
+
+/**
+ * Interface of packet
+ */
+class Packet{
+  public:
+    enum Type : unsigned char {
+        CONFIRM = 0,
+        REPLY = 1,
+        AUTH = 2,
+        JOIN = 3,
+        MSG = 4,
+        ERR = 0xFE,
+        BYE = 0xFF,
+        UNKNOWN = 0xFD // value not in protocol
+    };
+    static const map<Type, const string> type_str;
+    static const map<const string, Type> str_type;
+
+    virtual void WritePacketContent();
+    virtual void ReadPacketContent();
+    virtual Type GetPacketType();
+    virtual void PrintPacket();
+};
+
+#endif //IPK24_CHAT_CLIENT_PACKET_H

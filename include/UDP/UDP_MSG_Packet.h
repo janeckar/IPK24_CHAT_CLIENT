@@ -1,0 +1,29 @@
+/* * * * * * * * * * * * * * * * * * * *
+ * author: Radek Janečka               *
+ * email: xjanec34@stud.fit.vutbr.cz   *
+ * created: 25. 2. 2024                *
+ * * * * * * * * * * * * * * * * * * * */
+
+#ifndef IPK24_CHAT_CLIENT_UDP_MSG_PACKET_H
+#define IPK24_CHAT_CLIENT_UDP_MSG_PACKET_H
+
+#include "UDP_Packet.h"
+
+class UDP_MSG_Packet : public UDP_Packet {
+  protected:
+    string display_name;
+    string msg_contents;
+  public:
+    const string & GetDislayName() { return display_name; };
+    const string & GetMsgContents() { return msg_contents; };
+
+    UDP_MSG_Packet(unsigned short msgId, const string &displayName, const string &msgContents);
+    explicit UDP_MSG_Packet(const vector<unsigned char> &new_buffer);
+    void WritePacketContent() override;
+    void ReadPacketContent() override;
+    Type GetPacketType() override;
+    void PrintPacket() override;
+};
+
+
+#endif //IPK24_CHAT_CLIENT_UDP_MSG_PACKET_H
