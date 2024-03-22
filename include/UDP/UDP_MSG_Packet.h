@@ -22,7 +22,7 @@ class UDP_MSG_Packet : public UDP_Packet {
     void WritePacketContent() override;
     void ReadPacketContent() override;
     [[nodiscard]] Type GetPacketType() const override;
-    void PrintPacket() override;
+    void PrintPacket() const override;
 };
 
 

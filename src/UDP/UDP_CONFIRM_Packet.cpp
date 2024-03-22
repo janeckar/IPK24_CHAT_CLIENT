@@ -33,6 +33,6 @@ void UDP_CONFIRM_Packet::ReadPacketContent() {
   msg_id = ReadMsgId(&data, cur_size);
 }
 
-void UDP_CONFIRM_Packet::PrintPacket() {
+void UDP_CONFIRM_Packet::PrintPacket() const {
   io::printConfirm(msg_id);
 }

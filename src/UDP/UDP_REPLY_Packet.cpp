@@ -44,6 +44,6 @@ Packet::Type UDP_REPLY_Packet::GetPacketType() const {
   return Packet::Type::REPLY;
 }
 
-void UDP_REPLY_Packet::PrintPacket() {
+void UDP_REPLY_Packet::PrintPacket() const {
   io::printReply(result, msg_contents);
 }

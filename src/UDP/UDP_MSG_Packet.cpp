@@ -38,6 +38,6 @@ Packet::Type UDP_MSG_Packet::GetPacketType() const {
   return Packet::Type::MSG;
 }
 
-void UDP_MSG_Packet::PrintPacket() {
+void UDP_MSG_Packet::PrintPacket() const {
   io::printMessage(display_name, msg_contents);
 }

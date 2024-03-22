@@ -24,7 +24,7 @@ class UDP_AUTH_Packet : public UDP_Packet {
     void WritePacketContent() override;
     [[nodiscard]] Type GetPacketType() const override;
     void ReadPacketContent() override;
-    void PrintPacket() override;
+    void PrintPacket() const override;
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_AUTH_PACKET_H

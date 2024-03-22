@@ -17,7 +17,7 @@ class UDP_BYE_Packet : public UDP_Packet {
     void WritePacketContent() override;
     [[nodiscard]] Type GetPacketType() const override;
     void ReadPacketContent() override;
-    void PrintPacket() override;
+    void PrintPacket() const override;
 };
 
 

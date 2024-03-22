@@ -30,11 +30,15 @@ class Packet{
     };
     static const map<Type, const string> type_str;
     static const map<const string, Type> str_type;
+    static const string IS;
+    static const string AS;
+    static const string FROM;
+    static const string CRLF;
 
     virtual void WritePacketContent();
     virtual void ReadPacketContent();
     [[nodiscard]] virtual Type GetPacketType() const;
-    virtual void PrintPacket();
+    virtual void PrintPacket() const;
 };
 
 #endif //IPK24_CHAT_CLIENT_PACKET_H

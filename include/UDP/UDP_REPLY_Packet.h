@@ -24,7 +24,7 @@ class UDP_REPLY_Packet : public UDP_Packet {
     void WritePacketContent() override;
     void ReadPacketContent() override;
     [[nodiscard]] Type GetPacketType() const override;
-    void PrintPacket() override;
+    void PrintPacket() const override;
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_REPLY_PACKET_H

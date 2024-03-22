@@ -42,6 +42,6 @@ void UDP_AUTH_Packet::ReadPacketContent() {
   secret = ReadSecret(data, cur_size);
 }
 
-void UDP_AUTH_Packet::PrintPacket() {
+void UDP_AUTH_Packet::PrintPacket() const {
   io::printAuth(msg_id, username, secret, display_name);
 }
