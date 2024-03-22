@@ -7,6 +7,14 @@
 #include "../../include/TCP/TCP_Packet.h"
 #include "../../include/Str.h"
 
+// private
+
+bool TCP_Packet::ReadType(int & index) {
+  msg.at(0)
+}
+
+// public
+
 const string & TCP_Packet::GetPacketContent() {
   const string & msg_ref = msg;
   return msg_ref;

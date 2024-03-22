@@ -34,7 +34,17 @@ namespace str {
      * @param input string text
      * @return string first word in the text
      */
-    std::string getFirstWord(const std::string &input);
+    std::string getFirstWord(const std::string & input);
+
+    /**
+     * Reads word from index inside of a input string
+     * after it reaches Space or CRLF sequence it will
+     * return word.
+     * @param input string from which it reads
+     * @param index inside of the string
+     * @return word or CRLF // todo maybe the crlf handle differently
+     */
+    std::string readWordOrCRLF(const std::string & input, int & index);
 
     /**
      * @brief Tells if the string characters correspond to the predicate
