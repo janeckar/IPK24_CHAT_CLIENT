@@ -34,7 +34,7 @@ void UDP_MSG_Packet::ReadPacketContent() {
   msg_contents = ReadMsgContents(data, cur_size);
 }
 
-Packet::Type UDP_MSG_Packet::GetPacketType() {
+Packet::Type UDP_MSG_Packet::GetPacketType() const {
   return Packet::Type::MSG;
 }
 

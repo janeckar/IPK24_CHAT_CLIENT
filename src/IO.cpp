@@ -14,11 +14,11 @@ using namespace std;
 const int BUFFER_SIZE = 100;
 
 void io::printInternalError(const std::string &errorMsg) {
-  cerr << "ERROR: " << errorMsg << endl;
+  cerr << "ERR: " << errorMsg << endl;
 }
 
 void io::printIncomingError(const std::string &displayName, const std::string &messageContent) {
-  cerr << "ERROR FROM " << displayName << ": " << messageContent << endl;
+  cerr << "ERR FROM " << displayName << ": " << messageContent << endl;
 }
 
 void io::printMessage(const std::string &displayName, const std::string &messageContent) {

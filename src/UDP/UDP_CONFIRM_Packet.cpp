@@ -22,7 +22,7 @@ void UDP_CONFIRM_Packet::WritePacketContent() {
   AppendMsgIdToBuffer(msg_id);
 }
 
-Packet::Type UDP_CONFIRM_Packet::GetPacketType() {
+Packet::Type UDP_CONFIRM_Packet::GetPacketType() const {
   return Packet::Type::CONFIRM;
 }
 

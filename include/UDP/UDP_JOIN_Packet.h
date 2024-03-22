@@ -21,7 +21,7 @@ class UDP_JOIN_Packet : public UDP_Packet {
     explicit UDP_JOIN_Packet(const vector<unsigned char> &new_buffer);
     void WritePacketContent() override;
     void ReadPacketContent() override;
-    Type GetPacketType() override;
+    [[nodiscard]] Type GetPacketType() const override;
     void PrintPacket() override;
 };
 

@@ -34,7 +34,7 @@ void UDP_JOIN_Packet::ReadPacketContent() {
   display_name = ReadDisplayName(data, cur_size);
 }
 
-Packet::Type UDP_JOIN_Packet::GetPacketType() {
+Packet::Type UDP_JOIN_Packet::GetPacketType() const {
   return Packet::Type::JOIN;
 }
 

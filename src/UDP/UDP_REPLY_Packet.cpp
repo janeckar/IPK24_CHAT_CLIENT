@@ -40,7 +40,7 @@ void UDP_REPLY_Packet::ReadPacketContent() {
   msg_contents = ReadMsgContents(data, cur_size);
 }
 
-Packet::Type UDP_REPLY_Packet::GetPacketType() {
+Packet::Type UDP_REPLY_Packet::GetPacketType() const {
   return Packet::Type::REPLY;
 }
 

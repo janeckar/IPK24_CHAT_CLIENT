@@ -45,13 +45,13 @@ class UDP_Packet : public Packet {
     void AppendBoolToBuffer(bool value);
     void AppendStringToBuffer(string str);
   public:
-    vector<unsigned char> GetBuffer() { return buffer; };
-    uint16_t GetMsgId() { return msg_id; };
-    uint8_t GetErrors() { return errors; };
-    bool AnyError() { return errors != E_NONE; };
+    [[nodiscard]] vector<unsigned char> GetBuffer() const { return buffer; };
+    [[nodiscard]] uint16_t GetMsgId() const { return msg_id; };
+    [[nodiscard]] uint8_t GetErrors() const { return errors; };
+    [[nodiscard]] bool AnyError() const { return errors != E_NONE; };
     string StrError();
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);
-    Packet::Type GetPacketType() override;
+    [[nodiscard]] Packet::Type GetPacketType() const override;
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_PACKET_H

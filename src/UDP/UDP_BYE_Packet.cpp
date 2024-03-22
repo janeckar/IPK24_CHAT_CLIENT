@@ -21,7 +21,7 @@ void UDP_BYE_Packet::WritePacketContent() {
   AppendMsgIdToBuffer(msg_id);
 }
 
-Packet::Type UDP_BYE_Packet::GetPacketType() {
+Packet::Type UDP_BYE_Packet::GetPacketType() const {
   return Packet::Type::BYE;
 }
 

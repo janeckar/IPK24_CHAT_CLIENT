@@ -216,7 +216,7 @@ Packet::Type UDP_Packet::GetPacketType(const vector<unsigned char> &buffer) {
   return packet_type;
 }
 
-Packet::Type UDP_Packet::GetPacketType() {
+Packet::Type UDP_Packet::GetPacketType() const {
   return Packet::GetPacketType();
 }
 

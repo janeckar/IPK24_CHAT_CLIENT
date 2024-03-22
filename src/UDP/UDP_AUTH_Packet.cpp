@@ -28,7 +28,7 @@ void UDP_AUTH_Packet::WritePacketContent() {
   AppendStringToBuffer(secret);
 }
 
-Packet::Type UDP_AUTH_Packet::GetPacketType() {
+Packet::Type UDP_AUTH_Packet::GetPacketType() const {
   return Packet::Type::AUTH;
 }
 

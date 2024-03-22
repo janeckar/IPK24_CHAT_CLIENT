@@ -33,7 +33,7 @@ class Packet{
 
     virtual void WritePacketContent();
     virtual void ReadPacketContent();
-    virtual Type GetPacketType();
+    [[nodiscard]] virtual Type GetPacketType() const;
     virtual void PrintPacket();
 };
 
