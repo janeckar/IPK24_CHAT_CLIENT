@@ -58,11 +58,11 @@ bool UDP_Transmission::ReceivePacket(){
   recvBuffer.resize(MAX_PACKET_LENGHT);
   ssize_t packet_length = recvfrom(sockfd, recvBuffer.data(), recvBuffer.size(), 0, (struct sockaddr*) &server, &length);
   if(packet_length == -1){
-    io::dbgError("revcfrom failed in " + filename);
+    io::printDbg("revcfrom failed in " + filename);
     return false;
   }
   if(server.sin_addr.s_addr != serverOld.sin_addr.s_addr){
-    io::dbgError("received packet with other server address than specified in " + filename);
+    io::printDbg("received packet with other server address than specified in " + filename);
     server = serverOld;
     return false;
   }

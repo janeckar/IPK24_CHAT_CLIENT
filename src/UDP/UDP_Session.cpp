@@ -131,7 +131,7 @@ void UDP_Session::HandleSessionStart(Command & cmd, UDP_Transmission & transmiss
       SendErrorPacket(errMsg, transmission);
     }
   } catch (const std::logic_error &e) { // UNKNOWN Packet
-    io::dbgError(e.what());
+    io::printDbg(e.what());
     io::printInternalError("Unknown packet was received.");
     SendByePacket(transmission);
   }
@@ -203,7 +203,7 @@ void UDP_Session::HandleSessionAuthorized(Command & cmd, UDP_Transmission & tran
       SendErrorPacket(errMsg, transmission);
     }
   } catch (const std::logic_error &e) { // UNKNOWN Packet
-    io::dbgError(e.what());
+    io::printDbg(e.what());
     string errMsg = "Unknown packet was received.";
     io::printInternalError(errMsg);
     SendErrorPacket(errMsg, transmission);
@@ -237,7 +237,7 @@ void UDP_Session::HandleSessionError(UDP_Transmission & transmission) {
       }
     }
   } catch (const std::logic_error &e) { // UNKNOWN Packet
-    io::dbgError(e.what());
+    io::printDbg(e.what());
   }
 }
 
@@ -268,7 +268,7 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
       }
     }
   } catch (const std::logic_error &e) { // UNKNOWN Packet
-    io::dbgError(e.what());
+    io::printDbg(e.what());
   }
 }
 
@@ -431,12 +431,12 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
       if (pollFds[0].revents & POLLIN) { // read commands
         if (pollFds[0].revents & POLLHUP) { // read all commands redirected from file to stdin
           io::readRedirectedFileToStdin(cmds);
-          io::dbgError("Reads from file.");
+          io::printDbg("Reads from file.");
           pollFds[0].revents = 0;
           ++pollFdPtr;
           --pollSize;
         } else { // commands from real user
-          io::dbgError("Reads from user.");
+          io::printDbg("Reads from user.");
           io::readLineFromStdin(cmds, pollFds[0].events);
         }
         // test if some packet is not already being sent

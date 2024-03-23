@@ -27,6 +27,42 @@ std::string str::getFirstWord(const std::string &input) {
   return word;
 }
 
+std::string str::readWordOrCRLF(const std::string & input, int &index) {
+  std::string word;
+  int start_index = index;
+  for(; index < input.length(); index++){
+    const char letter = input.at(index);
+    if(input.length() - start_index <= 2){ // end sequence
+      word.push_back(letter);
+    } else if(letter == '\r' || letter == '\n') {
+      break;
+    } else if(letter != ' '){
+      word.push_back(letter);
+    } else {
+        index++;
+        break;
+    }
+  }
+  return word;
+}
+
+std::string str::replaceSChar(const std::string &input) {
+  std::string output;
+  for(const char c: input){
+    switch (c){
+      case '\r':
+        output.append("\\r");
+        break;
+      case '\n':
+        output.append("\\n");
+        break;
+      default:
+        output.push_back(c);
+    }
+  }
+  return output;
+}
+
 bool str::consistsOf(const std::string &text,const std::function<bool(unsigned char)> &predicate) {
   for(unsigned char c: text){
     if(!predicate(c))

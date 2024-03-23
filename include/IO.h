@@ -24,8 +24,9 @@ namespace io {
   void printBye(uint16_t msgID);
   void printSentPrefix();
   void printCommandHelp();
+  void printDbg(const std::string & error);
   void exitInternalError(const std::string & error);
-  void dbgError(const std::string & error);
+
 
   // input
   void readRedirectedFileToStdin(Command & commands);

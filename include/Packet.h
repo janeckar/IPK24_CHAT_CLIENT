@@ -33,7 +33,10 @@ class Packet{
     static const string IS;
     static const string AS;
     static const string FROM;
+    static const string USING;
     static const string CRLF;
+    static const string OK;
+    static const string NOK;
 
     virtual void WritePacketContent();
     virtual void ReadPacketContent();

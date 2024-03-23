@@ -6,11 +6,24 @@
 #include "../include/Packet.h"
 #include "../include/UDP/UDP_MSG_Packet.h"
 #include "../include/UDP/UDP_Session.h"
+#include "../include/Str.h"
 
 using namespace std;
 bool wasSigint = false;
 
 int main(int argc, char *argv[]) {
+  // test
+  string line = "HELLO WORLD  jak se mas \r\n\n";
+  int index = 0;
+  string word;
+  while(index < line.length()) {
+    word = str::readWordOrCRLF(line, index);
+    std::cout << "'" << str::replaceSChar(word) << "'" << std::endl;
+    if(word.empty())
+      break;
+  }
+  return 0;
+
   // main body
   signal(SIGINT, signalHandler);
 

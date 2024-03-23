@@ -73,7 +73,7 @@ void io::exitInternalError(const std::string & error){
   exit(EXIT_FAILURE);
 }
 
-void io::dbgError(const std::string &error) {
+void io::printDbg(const std::string &error) {
   if(debug) {
     cerr << "Debug: " << error << endl;
   }

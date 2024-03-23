@@ -42,9 +42,16 @@ namespace str {
      * return word.
      * @param input string from which it reads
      * @param index inside of the string
-     * @return word or CRLF // todo maybe the crlf handle differently
+     * @return word or CRLF
      */
     std::string readWordOrCRLF(const std::string & input, int & index);
+
+    /**
+     * Replaces special chars for slash and char shortcut
+     * @param input string which can contain special chars
+     * @return string with only printable characters
+     */
+    std::string replaceSChar(const std::string & input);
 
     /**
      * @brief Tells if the string characters correspond to the predicate

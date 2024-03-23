@@ -17,9 +17,10 @@ class TCP_Packet : public Packet {
         E_ID      = 0b0000'0010,
         E_DNAME   = 0b0000'0100,
         E_SECRET  = 0b0000'1000,
-        E_CONTENT = 0b0001'0000,
-        E_FORMAT  = 0b0010'0000,
-        E_CRLF    = 0b0100'0000,
+        E_RESULT  = 0b0001'0000,
+        E_CONTENT = 0b0010'0000,
+        E_FORMAT  = 0b0100'0000,
+        E_CRLF    = 0b1000'0000,
         E_NONE    = 0
     };
   private:
@@ -27,23 +28,46 @@ class TCP_Packet : public Packet {
     uint8_t errors = E_NONE; // todo maybe not needed and i could use exceptions
     Packet::Type type = UNKNOWN;
     vector<string> contents;
+    bool result = false;
 
-    bool ReadType(int & index);
-    bool ReadID(int & index);
-    bool ReadDName(int & index);
-    bool ReadSecret(int & index);
-    bool ReadContent(int & index);
-    bool ReadAS(int & index);
-    bool ReadIs(int & index);
-    bool ReadFrom(int & index);
-    bool ReadCRLF(int & index);
+    void ReadType(int & index);
+    void ReadID(int & index);
+    void ReadDName(int & index);
+    void ReadSecret(int & index);
+    void ReadContent(int & index);
+    void ReadResult(int & index);
+    void MatchFormat(int & index, const string & match);
+    void MatchAS(int & index);
+    void MatchIs(int & index);
+    void MatchFrom(int & index);
+    void MatchUsing(int & index);
+    void MatchCRLF(int & index);
+
+    void ReadAuth(int & index);
+    void ReadJoin(int & index);
+    void ReadMsgOrErr(int & index);
+    void ReadReply(int & index);
+
+    void WriteAuth();
+    void WriteJoin();
+    void WriteMgsOrErr();
+    void WriteReply();
+
   public:
     const string & GetMsg() { return msg; };
 
-    TCP_Packet();
+    TCP_Packet()=default;
     TCP_Packet(const string &msg);
     const string & GetPacketContent();
     static Packet::Type GetPacketType(const string & msg_str);
+    void SetResult(bool result);
+    void SetAuth(const string & DName, const string & Content);
+    void SetJoin(const string & ID, const string & DName);
+    void SetMsg(const std::string &DName, const std::string &Msg);
+    void SetErr(const std::string &DName, const std::string &ErrMsg);
+    void SetReply(bool Result, const string & Content);
+    void SetBye();
+
     void WritePacketContent() override;
     void ReadPacketContent() override;
     [[nodiscard]] Type GetPacketType() const override;

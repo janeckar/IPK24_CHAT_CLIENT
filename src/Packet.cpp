@@ -26,10 +26,13 @@ const map<const string, Packet::Type> Packet::str_type = {
     {"BYE", Packet::Type::BYE}
 };
 
-const string Packet::IS = " IS ";
-const string Packet::AS = " AS ";
-const string Packet::FROM = " FROM ";
+const string Packet::IS = "IS";
+const string Packet::AS = "AS";
+const string Packet::FROM = "FROM";
+const string Packet::USING = "USING";
 const string Packet::CRLF = "\r\n";
+const string Packet::OK = "OK";
+const string Packet::NOK = "NOK";
 
 void Packet::WritePacketContent() {
   throw std::logic_error("WritePacketContent method is not implemented!");
