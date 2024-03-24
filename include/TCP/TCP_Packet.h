@@ -48,10 +48,10 @@ class TCP_Packet : public Packet {
     void ReadMsgOrErr(int & index);
     void ReadReply(int & index);
 
-    void WriteAuth();
-    void WriteJoin();
-    void WriteMgsOrErr();
-    void WriteReply();
+    void AppendAuth();
+    void AppendJoin();
+    void AppendMgsOrErr();
+    void AppendReply();
 
   public:
     const string & GetMsg() { return msg; };

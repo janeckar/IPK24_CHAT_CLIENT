@@ -11,6 +11,7 @@
 
 void TCP_Packet::ReadType(int & index) {
   string strType = str::readWordOrCRLF(msg, index);
+  strType = str::toUpper(strType);
   auto iterator = str_type.find(strType);
   if(iterator != str_type.end()){
     type = iterator->second;
@@ -54,6 +55,7 @@ void TCP_Packet::ReadContent(int & index) {
 
 void TCP_Packet::ReadResult(int &index) {
   string strResult = str::readWordOrCRLF(msg, index);
+  strResult = str::toUpper(strResult);
   if(strResult == OK){
     result = true;
   } else if(strResult == NOK){
@@ -65,6 +67,7 @@ void TCP_Packet::ReadResult(int &index) {
 
 void TCP_Packet::MatchFormat(int &index, const string & match) {
   string format = str::readWordOrCRLF(msg, index);
+  format = str::toUpper(format);
   if(format != match){
     errors |= E_FORMAT;
   }
@@ -124,25 +127,51 @@ void TCP_Packet::ReadReply(int & index) {
   MatchCRLF(index);
 }
 
+void TCP_Packet::AppendAuth() {
+  if(contents.size() != 3){
+    throw std::length_error("Packet is not of type AUTH.");
+  }
+  int index = 0;
+  string id = contents.at(index);
+  string displayName = contents.at(++index);
+  string secret = contents.at(++index);
+  msg.append(" " + id + " AS " + displayName + " USING " + secret + CRLF);
+}
 
+void TCP_Packet::AppendJoin() {
+  if(contents.size() != 2){
+    throw std::length_error("Packet is not of type AUTH.");
+  }
+  int index = 0;
+  string id = contents.at(index);
+  string displayName = contents.at(++index);
+  msg.append(" " + id + " AS " + displayName + CRLF);
+}
+
+void TCP_Packet::AppendMgsOrErr() {
+  if(contents.size() != 2){
+    throw std::length_error("Packet is not of type AUTH.");
+  }
+  int index = 0;
+  string displayName = contents.at(index);
+  string msgContent = contents.at(++index);
+  msg.append(" FROM " + displayName + " IS " + msgContent + CRLF);
+}
+
+void TCP_Packet::AppendReply() {
+  if(contents.size() != 1){
+    throw std::length_error("Packet is not of type AUTH.");
+  }
+  int index = 0;
+  string msgContent = contents.at(index);
+  string strResult = result ? OK : NOK;
+  msg.append(" " + strResult + " IS " + msgContent + CRLF);
+}
 
 // public
 
 TCP_Packet::TCP_Packet(const std::string &msg) {
   this->msg = msg;
-}
-
-const string & TCP_Packet::GetPacketContent() {
-  const string & msg_ref = msg;
-  return msg_ref;
-}
-
-Packet::Type TCP_Packet::GetPacketType(const string & msg_str) {
-  string msg_type = str::getFirstWord(msg_str);
-  msg_type = str::toUpper(msg_type);
-  return Packet::str_type.count(msg_type)
-    ? Packet::str_type.at(msg_type)
-    : Packet::Type::UNKNOWN;
 }
 
 void TCP_Packet::SetAuth(const std::string & DName, const std::string & Content) {
