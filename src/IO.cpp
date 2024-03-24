@@ -45,12 +45,24 @@ void io::printAuth(uint16_t msgID, const std::string &username, const std::strin
   cerr << "|AUTH|" << msgID << "| Username: " << username << ", Secret: " << secret << ", DisplayName: " << displayName << endl;
 }
 
+void io::printAuth(const std::string &username, const std::string &secret, const std::string &displayName) {
+  cerr << "|AUTH|" << " Username: " << username << ", Secret: " << secret << ", DisplayName: " << displayName << endl;
+}
+
 void io::printJoin(uint16_t msgID, const std::string &channelID, const std::string & displayName) {
   cerr << "|JOIN|" << msgID << "| ChannelID: " << channelID << ", DisplayName: " << displayName << endl;
 }
 
+void io::printJoin(const std::string &channelID, const std::string & displayName) {
+  cerr << "|JOIN|" << " ChannelID: " << channelID << ", DisplayName: " << displayName << endl;
+}
+
 void io::printBye(uint16_t msgID) {
   cerr << "|BYE|" << msgID << "|" << endl;
+}
+
+void io::printBye() {
+  cerr << "|BYE|" << endl;
 }
 
 void io::printSentPrefix() {

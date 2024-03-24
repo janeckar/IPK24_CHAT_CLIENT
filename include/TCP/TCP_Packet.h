@@ -58,9 +58,7 @@ class TCP_Packet : public Packet {
 
     TCP_Packet()=default;
     TCP_Packet(const string &msg);
-    const string & GetPacketContent();
-    static Packet::Type GetPacketType(const string & msg_str);
-    void SetResult(bool result);
+    void SetResult(bool Result);
     void SetAuth(const string & DName, const string & Content);
     void SetJoin(const string & ID, const string & DName);
     void SetMsg(const std::string &DName, const std::string &Msg);
@@ -68,9 +66,15 @@ class TCP_Packet : public Packet {
     void SetReply(bool Result, const string & Content);
     void SetBye();
 
+    [[nodiscard]] string StrError() const;
+    [[nodiscard]] bool AnyError() const { return errors != E_NONE; };
+
+    /**
+     * When the packet has not right contents it can throw std::length_error
+     */
     void WritePacketContent() override;
     void ReadPacketContent() override;
-    [[nodiscard]] Type GetPacketType() const override;
+    [[nodiscard]] Type GetPacketType() const override { return type; };
     void PrintPacket() const override;
 };
 

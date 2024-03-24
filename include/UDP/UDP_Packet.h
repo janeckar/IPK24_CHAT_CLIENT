@@ -49,7 +49,7 @@ class UDP_Packet : public Packet {
     [[nodiscard]] uint16_t GetMsgId() const { return msg_id; };
     [[nodiscard]] uint8_t GetErrors() const { return errors; };
     [[nodiscard]] bool AnyError() const { return errors != E_NONE; };
-    string StrError();
+    [[nodiscard]] string StrError() const;
     static Packet::Type GetPacketType(const vector<unsigned char> &buffer);
     [[nodiscard]] Packet::Type GetPacketType() const override;
 };

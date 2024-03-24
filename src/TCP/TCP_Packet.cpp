@@ -6,6 +6,7 @@
 
 #include "../../include/TCP/TCP_Packet.h"
 #include "../../include/Str.h"
+#include "../../include/IO.h"
 
 // private
 
@@ -174,6 +175,10 @@ TCP_Packet::TCP_Packet(const std::string &msg) {
   this->msg = msg;
 }
 
+void TCP_Packet::SetResult(bool Result) {
+  result = Result;
+}
+
 void TCP_Packet::SetAuth(const std::string & DName, const std::string & Content) {
   contents.clear();
   type = AUTH;
@@ -214,8 +219,64 @@ void TCP_Packet::SetBye() {
   type = BYE;
 }
 
-void TCP_Packet::WritePacketContent() {
+string TCP_Packet::StrError() const {
+  Packet::Type packetType = GetPacketType();
+  string strError = "Packet " + Packet::type_str.at(packetType) + " has incorrect or missing";
+  uint16_t remaining_errors = errors;
+  bool second = false;
+  while(remaining_errors != E_NONE){
+    if(second){
+      strError += ",";
+    }
+    if(remaining_errors & E_ID) {
+      remaining_errors ^= E_ID;
+      strError += " ID";
+    } else if(remaining_errors & E_DNAME){
+      remaining_errors ^= E_DNAME;
+      strError += " DNAME";
+    } else if(remaining_errors & E_SECRET){
+      remaining_errors ^= E_SECRET;
+      strError += " SECRET";
+    } else if(remaining_errors & E_RESULT){
+      remaining_errors ^= E_RESULT;
+      strError += " RESULT";
+    } else if(remaining_errors & E_CONTENT){
+      remaining_errors ^= E_CONTENT;
+      strError += " CONTENT";
+    } else if(remaining_errors & E_FORMAT){
+      remaining_errors ^= E_FORMAT;
+      strError += " format";
+    } else if(remaining_errors & E_CRLF){
+      remaining_errors ^= E_CRLF;
+      strError += " messageContent";
+    }
+    second = true;
+  }
+  return strError;
+}
 
+void TCP_Packet::WritePacketContent() {
+  msg.clear();
+  msg.append(type_str.at(type));
+  switch (type) {
+    case AUTH:
+      AppendAuth();
+      break;
+    case JOIN:
+      AppendJoin();
+      break;
+    case MSG:
+    case ERR:
+      AppendMgsOrErr();
+      break;
+    case REPLY:
+      AppendReply();
+      break;
+    case BYE:
+      break;
+    default:
+      throw std::logic_error("Writing unknown message.");
+  }
 }
 
 void TCP_Packet::ReadPacketContent() {
@@ -239,5 +300,13 @@ void TCP_Packet::ReadPacketContent() {
       break;
     default:
       throw std::logic_error("Unknown message.");
+  }
+}
+
+void TCP_Packet::PrintPacket() const {
+  switch (type){
+    case AUTH:
+      io::printAuth(contents.at(0), contents.at(1), contents.at(2));
+      break;
   }
 }
