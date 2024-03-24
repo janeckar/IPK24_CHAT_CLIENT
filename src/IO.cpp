@@ -108,7 +108,7 @@ void io::readRedirectedFileToStdin(Command & commands) {
 
 void io::readLineFromStdin(Command & commands, short & pollEvents) {
   string line;
-  getline(cin, line); // todo end of line handle
+  getline(cin, line);
   commands.Push(line);
   if(cin.eof()) {
     commands.SetEndOfFile();

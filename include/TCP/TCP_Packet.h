@@ -57,7 +57,7 @@ class TCP_Packet : public Packet {
     const string & GetMsg() { return msg; };
 
     TCP_Packet()=default;
-    TCP_Packet(const string &msg);
+    explicit TCP_Packet(const string &msg);
     void SetResult(bool Result);
     void SetAuth(const string & DName, const string & Content);
     void SetJoin(const string & ID, const string & DName);

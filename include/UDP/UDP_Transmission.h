@@ -38,21 +38,20 @@ class UDP_Transmission {
   public:
     UDP_Transmission(const ArgsClient & args, int sock_fd);
     vector<unsigned char> GetReceivedBuffer() { return recvBuffer; };
-    u_int16_t GetUdpRetransmissions() { return udpRetransmissions; };
-    bool IsSending() { return sending; };
-    bool IsWaitingReply() { return waitingReply; };
+    [[nodiscard]] u_int16_t GetUdpRetransmissions() const { return udpRetransmissions; };
+    [[nodiscard]] bool IsSending() const { return sending; };
+    [[nodiscard]] bool IsWaitingReply() const { return waitingReply; };
     void DecreseTries() { tries--; };
     void SetWaitingForReply() { waitingReply = true; };
     void ClearWaitingForReply() { waitingReply = false; };
-    bool IsGood() { return tries > 0; };
+    [[nodiscard]] bool IsGood() const { return tries > 0; };
     void SetPacketToBeSend(unique_ptr<UDP_Packet> packet);
     void ClearPacketToBeSent();
     uint16_t GetSentPacketMsgID() { return sentPacket->GetMsgId(); };
     /**
      * Send packet just one time
-     * @param buffer packet to be sent
+     * @param packet packet to be sent
      */
-    //void SendPacket(const vector<unsigned char> & buffer); //todo
     void SendPacket(UDP_Packet* packet);
     /**
      * First needs to be used method SetPacketToBeSend and than this method
@@ -82,8 +81,6 @@ class UDP_Transmission {
      */
     bool CheckDefaultServerSrcPort();
     bool ReceivePacketCheckSrcPort();
-    bool TryReceivePacket();
-    bool TryReceivePacketCheckSrcPort();
 };
 
 
