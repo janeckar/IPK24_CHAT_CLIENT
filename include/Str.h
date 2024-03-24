@@ -30,11 +30,13 @@ namespace str {
     std::string toLower(const std::string &input);
 
     /**
-     * @brief Get first word separated by space
-     * @param input string text
-     * @return string first word in the text
+     * if in the input string there is tcp message it extracts it
+     * the remaining content is left
+     * @param input TCP buffer with potential messages
+     * @return on Success TCP message
+     *         on Fail empty string
      */
-    std::string getFirstWord(const std::string & input);
+    std::string getTCPMessage(std::string & input);
 
     /**
      * Reads word from index inside of a input string

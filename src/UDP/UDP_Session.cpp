@@ -7,14 +7,13 @@
 #include <queue>
 #include <poll.h>
 #include <sstream>
+#include "../../include/helpful_functions.h"
 #include "../../include/Packet.h"
 #include "../../include/UDP/UDP_Session.h"
 #include "../../include/Command.h"
 #include "../../include/IO.h"
 
 using namespace std;
-
-const int NUM_OF_FILE_DESCRIPTORS = 2;
 
 void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
   Command::Type cmdType = cmd.GetType();
@@ -309,13 +308,6 @@ void UDP_Session::SendErrorPacket(const std::string &errMsg, UDP_Transmission &t
   transmission.SendPacketWithTries();
 }
 
-unique_ptr<UDP_ERR_Packet> UDP_Session::CreateErrPacket() {
-  auto err_packet = make_unique<UDP_ERR_Packet>(msgId, displayName, errorMsg);
-  err_packet->WritePacketContent();
-  msgId++;
-  return err_packet;
-}
-
 // public
 
 UDP_Session::UDP_Session()= default;
@@ -360,14 +352,6 @@ unique_ptr<UDP_CONFIRM_Packet> UDP_Session::CreateConfirmPacket(uint16_t refMsgI
   auto confirmPacket = make_unique<UDP_CONFIRM_Packet>(refMsgId);
   confirmPacket->WritePacketContent();
   return confirmPacket;
-}
-
-void UDP_Session::ChangeDisplayName(const std::string &display_name) {
-  displayName = display_name;
-}
-
-void UDP_Session::ChangeState(UDP_Session::State next_state) {
-  state = next_state;
 }
 
 unique_ptr<UDP_Packet> UDP_Session::ReadIncomingPacket(const vector<unsigned char> & buffer) {

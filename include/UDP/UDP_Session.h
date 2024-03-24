@@ -10,6 +10,7 @@
 #include <memory>
 #include <queue>
 #include <unordered_set>
+#include "../Session.h"
 #include "../helpful_functions.h"
 #include "../UDP/UDP_AUTH_Packet.h"
 #include "../UDP/UDP_JOIN_Packet.h"
@@ -22,21 +23,10 @@
 
 class Command;
 
-class UDP_Session {
-  public:
-    enum State{
-        start      = 0,
-        authorized = 1,
-        error      = 2,
-        bye        = 3,
-        end        = 4
-    };
-  private:
+class UDP_Session : public Session {
+  protected:
     uint16_t msgId = -1;
     std::unordered_set<uint16_t> receivedMsgIDs;
-    string displayName;
-    string errorMsg;
-    State state = start;
 
     /**
      * If the command which enters user is about sending packet
@@ -52,10 +42,8 @@ class UDP_Session {
     void HandleSessionTimeout(Command & commands, UDP_Transmission & transmission);
     void SendByePacket(UDP_Transmission & transmission);
     void SendErrorPacket(const string & errMsg, UDP_Transmission & transmission);
-    unique_ptr<UDP_ERR_Packet> CreateErrPacket();
   public:
     UDP_Session();
-    State GetState() { return state; };
     void SetLastReceivedMsgID(uint16_t receivedMsgID) { receivedMsgIDs.insert(receivedMsgID); };
     unique_ptr<UDP_AUTH_Packet> CreateAuthPacket(const string & username, const string & display_name, const string & secret);
     unique_ptr<UDP_JOIN_Packet> CreateJoinPacket(const string & channelID);
@@ -63,8 +51,6 @@ class UDP_Session {
     unique_ptr<UDP_ERR_Packet> CreateErrPacket(const string & errmsg);
     unique_ptr<UDP_BYE_Packet> CreateByePacket();
     unique_ptr<UDP_CONFIRM_Packet> CreateConfirmPacket(uint16_t refMsgId);
-    void ChangeDisplayName(const string & display_name);
-    void ChangeState(State next_state);
 
     /**
      * @brief Reads from recvBuffer and returns packet class.

@@ -20,11 +20,19 @@ std::string str::toLower(const std::string &input) {
   return output;
 }
 
-std::string str::getFirstWord(const std::string &input) {
-  std::istringstream str_stream(input);
-  std::string word;
-  str_stream >> word;
-  return word;
+std::string str::getTCPMessage(std::string & input) {
+  std::string message;
+  auto it_char = input.begin();
+  input.begin();
+  for(; it_char < input.end(); it_char++){
+    message.push_back(*it_char);
+    if(*it_char == '\n'){
+      std::copy(++it_char, input.end(), input.begin());
+      input.resize(input.end() - it_char);
+      return message;
+    }
+  }
+  return "";
 }
 
 std::string str::readWordOrCRLF(const std::string & input, int &index) {
@@ -98,3 +106,5 @@ bool str::isDisplayName(const std::string &text) {
 bool str::isMsgContent(const std::string &text) {
   return !text.empty() && text.size() <= MESSAGE_CONTENT_MAXLENGTH && consistsOf(text, isVisibleCharSpace);
 }
+
+

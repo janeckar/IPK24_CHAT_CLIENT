@@ -305,8 +305,26 @@ void TCP_Packet::ReadPacketContent() {
 
 void TCP_Packet::PrintPacket() const {
   switch (type){
-    case AUTH:
-      io::printAuth(contents.at(0), contents.at(1), contents.at(2));
+    case Packet::ERR:
+      io::printIncomingError(contents.at(0), contents.at(1));
       break;
+    case Packet::REPLY:
+      io::printReply(result, contents.at(0));
+      break;
+    case Packet::MSG:
+      io::printMessage(contents.at(0), contents.at(1));
+  }
+  if(io::debug) {
+    switch (type) {
+      case AUTH:
+        io::printAuth(contents.at(0), contents.at(1), contents.at(2));
+        break;
+      case Packet::JOIN:
+        io::printJoin(contents.at(0), contents.at(1));
+        break;
+      case Packet::BYE:
+        io::printBye();
+        break;
+    }
   }
 }

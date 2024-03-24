@@ -7,13 +7,16 @@
 #ifndef IPK24_CHAT_CLIENT_TCP_SESSION_H
 #define IPK24_CHAT_CLIENT_TCP_SESSION_H
 
+#include "../Session.h"
 #include "../helpful_functions.h"
 
-class TCP_Session {
-  private:
+
+class TCP_Session : public Session {
+  protected:
+
   public:
-    TCP_Session(ArgsClient args);
-    static void Start(ArgsClient args);
+    TCP_Session() = default;
+    static void Start(int sockfd);
 };
 
 

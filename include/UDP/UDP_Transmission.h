@@ -17,12 +17,7 @@
 #include "../helpful_functions.h"
 #include "UDP_Packet.h"
 
-
-
 using namespace std;
-
-const int MAX_PACKET_LENGHT = 1500;
-const int ANY_PORT = 0;
 
 class UDP_Transmission {
   private:
