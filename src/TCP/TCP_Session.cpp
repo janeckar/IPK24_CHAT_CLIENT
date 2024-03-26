@@ -72,6 +72,11 @@ void TCP_Session::HandleStart(TCP_Transmission &transmission, TCP_Packet &sentPa
       recvPacket.SetMsg(pendingMsg);
       recvPacket.ReadPacketContent();
       Packet::Type packetType = recvPacket.GetPacketType();
+      if(recvPacket.AnyError()){
+        io::printInternalError(recvPacket.StrError());
+        ProcessErr(transmission, sentPacket, recvPacket.StrError());
+        break;
+      }
       recvPacket.PrintPacket();
       if(packetType == Packet::REPLY){
         transmission.ClearWaitingForReply();
@@ -81,13 +86,14 @@ void TCP_Session::HandleStart(TCP_Transmission &transmission, TCP_Packet &sentPa
       } else if(packetType == Packet::ERR){
         ProcessBye(transmission, sentPacket);
       } else{
-        io::printInternalError("Unexpected message received.");
-        ProcessBye( transmission, sentPacket);
+        string errMsg = "Unexpected message received.";
+        io::printInternalError(errMsg);
+        ProcessErr( transmission, sentPacket, errMsg);
       }
     }
   } catch (const std::logic_error & e){
     io::printInternalError(e.what());
-    ProcessBye(transmission, sentPacket);
+    ProcessErr(transmission, sentPacket, e.what());
   }
 }
 
@@ -99,17 +105,20 @@ void TCP_Session::HandleAuthorized(TCP_Transmission &transmission, TCP_Packet &s
       recvPacket.SetMsg(pendingMsg);
       recvPacket.ReadPacketContent();
       Packet::Type packetType = recvPacket.GetPacketType();
+      if(recvPacket.AnyError()){
+        io::printInternalError(recvPacket.StrError());
+        ProcessErr(transmission, sentPacket, recvPacket.StrError());
+        break;
+      }
       recvPacket.PrintPacket();
       if(packetType == Packet::REPLY) {
         transmission.ClearWaitingForReply();
-      } else if(packetType == Packet::MSG){
-        // todo maybe handle command if certain condition evaluate
       } else if(packetType == Packet::ERR){
         ProcessBye(transmission, sentPacket);
       } else if(packetType == Packet::BYE) {
         state = end;
         shutdown(transmission.GetSockFd(), SHUT_RDWR);
-      } else{
+      } else if(packetType != Packet::MSG){
         string errMsg = "Got packet " + Packet::type_str.at(packetType) + "but expected MSG, REPLY, CONFIRM or ERR packet.";
         io::printInternalError(errMsg);
         ProcessErr( transmission, sentPacket, errMsg);
@@ -138,14 +147,12 @@ void TCP_Session::SendByePacket(TCP_Packet &sentPacket, TCP_Transmission &transm
   sentPacket.SetByePacket();
   sentPacket.WritePacketContent();
   transmission.SendPacket(sentPacket);
-  state = bye;
 }
 
 void TCP_Session::SendErrPacket(TCP_Packet &sentPacket, TCP_Transmission &transmission, const string & errMsg){
   sentPacket.SetErrPacket(displayName, errMsg);
   sentPacket.WritePacketContent();
   transmission.SendPacket(sentPacket);
-  state = error;
 }
 
 // public
@@ -158,7 +165,7 @@ void TCP_Session::Start(int sockfd) {
   int pollResult;
   int pollSize = NUM_OF_FILE_DESCRIPTORS;
   pollfd pollFDs[NUM_OF_FILE_DESCRIPTORS] = {{.fd = STDIN_FILENO, .events = POLLIN},
-                                             {.fd = sockfd, .events = POLLIN | POLLHUP | POLLRDHUP}};
+                                             {.fd = sockfd, .events = POLLIN | POLLRDHUP}};
   pollfd* pollFdPtr = pollFDs;
   int timeout;
   while((session.GetState()) != end){
@@ -172,7 +179,7 @@ void TCP_Session::Start(int sockfd) {
       close(sockfd);
       io::exitInternalError("poll failed.");
     }
-    if(pollResult == 0){ // timeout (what could it be if there will be
+    if(pollResult == 0){
       cmds.NextCommand();
       session.HandleCommand(cmds, transmission, sentPacket);
     } else {
@@ -200,11 +207,8 @@ void TCP_Session::Start(int sockfd) {
         if(session.GetState() == authorized) {
           session.HandleAuthorized(transmission, sentPacket);
         }
-      } if(pollFDs[1].revents & POLLHUP){ // todo delete 4 lines
-        cout << "POLLHUP" << endl;
-      } if(pollFDs[1].revents & POLLERR){
-        cout << "POLLERR" << endl;
-      } if(pollFDs[1].revents & POLLRDHUP){
+      }
+      if(pollFDs[1].revents & POLLRDHUP){
         io::printInternalError("Server closed connection.");
         shutdown(transmission.GetSockFd(), SHUT_RDWR);
         session.SetState(end);

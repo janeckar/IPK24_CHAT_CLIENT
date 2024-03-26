@@ -131,8 +131,9 @@ void UDP_Session::HandleSessionStart(Command & cmd, UDP_Transmission & transmiss
     }
   } catch (const std::logic_error &e) { // UNKNOWN Packet
     io::printDbg(e.what());
-    io::printInternalError("Unknown packet was received.");
-    SendByePacket(transmission);
+    string errMsg = "Unknown packet was received.";
+    io::printInternalError(errMsg);
+    SendErrorPacket(errMsg, transmission);
   }
 }
 
