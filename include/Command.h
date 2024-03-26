@@ -68,6 +68,7 @@ class Command {
      * @return true whether there were available command
      */
     bool NextCommand();
+    [[nodiscard]] bool Available() const;
     static void PrintCommandHelp();
 };
 

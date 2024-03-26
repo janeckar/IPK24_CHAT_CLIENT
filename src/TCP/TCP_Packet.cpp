@@ -47,7 +47,7 @@ void TCP_Packet::ReadSecret(int & index) {
 }
 
 void TCP_Packet::ReadContent(int & index) {
-  string content = str::readWordOrCRLF(msg, index);
+  string content = str::readLineOrCRLF(msg, index);
   if(!str::isMsgContent(content)){
     errors |= E_CONTENT;
   }
@@ -179,42 +179,43 @@ void TCP_Packet::SetResult(bool Result) {
   result = Result;
 }
 
-void TCP_Packet::SetAuth(const std::string & DName, const std::string & Content) {
+void TCP_Packet::SetAuthPacket(const string &ID, const string &DName, const string &Secret) {
   contents.clear();
   type = AUTH;
+  contents.push_back(ID);
   contents.push_back(DName);
-  contents.push_back(Content);
+  contents.push_back(Secret);
 }
 
-void TCP_Packet::SetJoin(const std::string &ID, const std::string &DName) {
+void TCP_Packet::SetJoinPacket(const string &ID, const string &DName) {
   contents.clear();
   type = JOIN;
   contents.push_back(ID);
   contents.push_back(DName);
 }
 
-void TCP_Packet::SetMsg(const std::string &DName, const std::string &Msg) {
+void TCP_Packet::SetMsgPacket(const std::string &DName, const std::string &Msg) {
   contents.clear();
   type = MSG;
   contents.push_back(DName);
   contents.push_back(Msg);
 }
 
-void TCP_Packet::SetErr(const std::string &DName, const std::string &ErrMsg) {
+void TCP_Packet::SetErrPacket(const std::string &DName, const std::string &ErrMsg) {
   contents.clear();
-  type = MSG;
+  type = ERR;
   contents.push_back(DName);
   contents.push_back(ErrMsg);
 }
 
-void TCP_Packet::SetReply(bool Result, const std::string &Content) {
+void TCP_Packet::SetReplyPacket(bool Result, const string &Content) {
   contents.clear();
   type = REPLY;
   result = Result;
   contents.push_back(Content);
 }
 
-void TCP_Packet::SetBye() {
+void TCP_Packet::SetByePacket() {
   contents.clear();
   type = BYE;
 }
@@ -273,6 +274,7 @@ void TCP_Packet::WritePacketContent() {
       AppendReply();
       break;
     case BYE:
+      msg.append(CRLF);
       break;
     default:
       throw std::logic_error("Writing unknown message.");

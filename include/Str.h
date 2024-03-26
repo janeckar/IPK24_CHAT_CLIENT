@@ -49,6 +49,15 @@ namespace str {
     std::string readWordOrCRLF(const std::string & input, int & index);
 
     /**
+     * Reads line from index inside of a input string
+     * after it reaches CRLF sequence it will return line
+     * @param input string from which it reads
+     * @param index inside of the string
+     * @return line or CRLF
+     */
+    std::string readLineOrCRLF(const std::string & input, int & index);
+
+    /**
      * Replaces special chars for slash and char shortcut
      * @param input string which can contain special chars
      * @return string with only printable characters

@@ -37,3 +37,9 @@ void TCP_Transmission::ReceivePacket() {
     messages.push(message);
   }
 }
+
+string TCP_Transmission::GetPendingMessage() {
+  string pendingMsg = messages.front();
+  messages.pop();
+  return pendingMsg;
+}

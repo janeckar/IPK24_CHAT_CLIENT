@@ -54,6 +54,22 @@ std::string str::readWordOrCRLF(const std::string & input, int &index) {
   return word;
 }
 
+std::string str::readLineOrCRLF(const std::string & input, int & index){
+  std::string line;
+  int start_index = index;
+  for(; index < input.length(); index++){
+    const char letter = input.at(index);
+    if(input.length() - start_index <= 2){ // end sequence
+      line.push_back(letter);
+    } else if(letter == '\r' || letter == '\n') {
+      break;
+    } else {
+      line.push_back(letter);
+    }
+  }
+  return line;
+}
+
 std::string str::replaceSChar(const std::string &input) {
   std::string output;
   for(const char c: input){

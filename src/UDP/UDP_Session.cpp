@@ -197,7 +197,7 @@ void UDP_Session::HandleSessionAuthorized(Command & cmd, UDP_Transmission & tran
     } else if(packetType == Packet::Type::BYE) {
       state = end;
     } else { // received unexpected packet
-      string errMsg = "Got packet " + Packet::type_str.at(packetType) + ", expected REPLY, CONFIRM or ERR packet.";
+      string errMsg = "Got packet " + Packet::type_str.at(packetType) + ", expected MSG, REPLY, CONFIRM or ERR packet.";
       io::printInternalError(errMsg);
       SendErrorPacket(errMsg, transmission);
     }
@@ -390,15 +390,16 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
   setSocketTimeout(args, sockfd);
   UDP_Transmission transmission(args, sockfd);
   UDP_Session session;
-  UDP_Session::State sessionState;
   Command cmds;
   int pollResult;
   int pollSize = NUM_OF_FILE_DESCRIPTORS;
   pollfd pollFds[NUM_OF_FILE_DESCRIPTORS] = {{.fd = STDIN_FILENO, .events = POLLIN},
                                              {.fd = sockfd, .events = POLLIN}};
   pollfd* pollFdPtr = pollFds;
-  while((sessionState = session.GetState()) != end) {
-    pollResult = poll(pollFdPtr, pollSize, args.udp_timeout);
+  int timeout = args.udp_timeout;
+  while(session.GetState() != end) {
+    timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && cmds.Available() ? 0 : args.udp_timeout;
+    pollResult = poll(pollFdPtr, pollSize, timeout);
     if(wasSigint) {
       if (session.state == authorized) {
         session.SendByePacket(transmission);
@@ -430,6 +431,7 @@ void UDP_Session::Start(ArgsClient args, int sockfd) {
         }
       }
       if (pollFds[1].revents & POLLIN) { // receive packet
+        auto sessionState = session.GetState();
         if(sessionState == start){
           session.HandleSessionStart(cmds, transmission);
         } else if(sessionState == authorized){

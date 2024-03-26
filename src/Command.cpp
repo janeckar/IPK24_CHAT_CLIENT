@@ -102,6 +102,14 @@ bool Command::NextCommand() {
   return result;
 }
 
+bool Command::Available() const {
+  bool result = !strCommands.empty();
+  if(!result && endOfLineFeed){
+    result = true;
+  }
+  return result;
+}
+
 void Command::ParseAuthArguments(const string & arguments){
   type = C_AUTH;
   stringstream arg_stream{arguments};

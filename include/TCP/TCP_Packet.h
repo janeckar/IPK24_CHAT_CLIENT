@@ -59,13 +59,15 @@ class TCP_Packet : public Packet {
     TCP_Packet()=default;
     explicit TCP_Packet(const string &msg);
     void SetResult(bool Result);
-    void SetAuth(const string & DName, const string & Content);
-    void SetJoin(const string & ID, const string & DName);
-    void SetMsg(const std::string &DName, const std::string &Msg);
-    void SetErr(const std::string &DName, const std::string &ErrMsg);
-    void SetReply(bool Result, const string & Content);
-    void SetBye();
+    void SetMsg(const string & message) { msg = message; };
+    void SetAuthPacket(const string & ID, const string & DName, const string & Secret);
+    void SetJoinPacket(const string & ID, const string & DName);
+    void SetMsgPacket(const std::string &DName, const std::string &Msg);
+    void SetErrPacket(const std::string &DName, const std::string &ErrMsg);
+    void SetReplyPacket(bool Result, const string & Content);
+    void SetByePacket();
 
+    [[nodiscard]] bool GetResult() const { return result; };
     [[nodiscard]] string StrError() const;
     [[nodiscard]] bool AnyError() const { return errors != E_NONE; };
 

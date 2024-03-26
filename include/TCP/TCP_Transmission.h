@@ -31,6 +31,7 @@ class TCP_Transmission {
 
     /**
      * Method which purpose is to receive bytes from established connection
+     * @brief blocking operation
      */
     void ReceivePacket();
 
@@ -39,6 +40,13 @@ class TCP_Transmission {
      * @return true whether there is message ready to be read
      */
     [[nodiscard]] bool IsPendingMessage() const { return !messages.empty();};
+    /**
+     * Removes one message from queue
+     * @return first message in queue
+     */
+    [[nodiscard]] string GetPendingMessage();
+
+    [[nodiscard]] int GetSockFd() const { return sockfd; };
 };
 
 
