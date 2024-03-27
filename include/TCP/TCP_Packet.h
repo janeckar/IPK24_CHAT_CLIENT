@@ -25,7 +25,7 @@ class TCP_Packet : public Packet {
     };
   private:
     string msg;
-    uint8_t errors = E_NONE; // todo maybe not needed and i could use exceptions
+    uint8_t errors = E_NONE;
     Packet::Type type = UNKNOWN;
     vector<string> contents;
     bool result = false;

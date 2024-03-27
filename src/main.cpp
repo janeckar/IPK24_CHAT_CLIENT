@@ -13,7 +13,6 @@
 #include "../include/UDP/UDP_MSG_Packet.h"
 #include "../include/UDP/UDP_Session.h"
 #include "../include/TCP/TCP_Session.h"
-#include "../include/Str.h"
 
 using namespace std;
 bool wasSigint = false;
@@ -34,25 +33,6 @@ int main(int argc, char *argv[]) {
   }
 
   close(sock);
-
-  return 0;
-
-  UDP_MSG_Packet packet(9, "Temeraire", "Welcome in our intro");
-  packet.PrintPacket();
-  cout << "Type: " << Packet::type_str.at(Packet::Type::MSG) << " id: "
-       << packet.GetMsgId() << " name: " << packet.GetDislayName() << " msg: "
-       << packet.GetMsgContents() << endl;
-  packet.WritePacketContent();
-
-
-
-  // Do something with parsed options...
-  // For example:
-  std::cout << "Transport protocol: " << args.socketType << std::endl;
-  std::cout << "Server address: " << args.hostname_ipaddress << std::endl;
-  std::cout << "Server port: " << ntohs(args.server.sin_port) << std::endl;
-  std::cout << "UDP timeout: " << args.udp_timeout << std::endl;
-  std::cout << "UDP retransmissions: " << args.udp_retransmissions << std::endl;
 
   return 0;
 }

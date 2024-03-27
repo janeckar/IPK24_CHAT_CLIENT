@@ -31,6 +31,7 @@
 *.exe
 *.out
 *.app
+ipk24chat-client
 
 # ---> CMake
 CMakeLists.txt.user

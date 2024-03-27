@@ -48,7 +48,7 @@ Command::MSG Command::GetMsgArgs() {
   }
 }
 
-Command::Command() : type(C_UNKNOWN) {};
+Command::Command() : type(C_UNKNOWN) {}
 
 void Command::ReadCommand(const std::string & command) {
   stringstream cmd_stream(command);
