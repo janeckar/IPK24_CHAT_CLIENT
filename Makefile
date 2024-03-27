@@ -27,8 +27,8 @@ ipk24chat-client: $(OBJ)
 .PHONY: clean
 
 #TODO
-#archive:
-	#tar -cvf xjanec34.tar manual.pdf LICENSE Makefile README.md src/ include/
+archive:
+	zip -r xjanec34.zip LICENSE Makefile README.md CHANGELOG.md src/ include/
 
 doxygen:
 	doxygen Doxyfile
