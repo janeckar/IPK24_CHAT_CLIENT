@@ -387,7 +387,7 @@ unique_ptr<UDP_Packet> UDP_Session::ReadIncomingPacket(const vector<unsigned cha
   return any_packet;
 }
 
-void UDP_Session::Start(ArgsClient args, int sockfd) {
+void UDP_Session::Start(Args args, int sockfd) {
   setSocketTimeout(args, sockfd);
   UDP_Transmission transmission(args, sockfd);
   UDP_Session session;

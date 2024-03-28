@@ -16,7 +16,7 @@
 
 using namespace std;
 
-int connectClientSocket(ArgsClient & args){
+int connectClientSocket(Args & args){
   int sock;
   addrinfo* result, *result_ptr;
   addrinfo hints{.ai_family = AF_INET,
@@ -63,7 +63,7 @@ int connectClientSocket(ArgsClient & args){
   return sock;
 }
 
-void setSocketTimeout(const ArgsClient & args, int sockfd){
+void setSocketTimeout(const Args & args, int sockfd){
   timeval timeout{.tv_sec = 0, .tv_usec = args.udp_timeout};
   if(setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1){
     io::exitInternalError("Timeout could not be set");
@@ -74,8 +74,8 @@ void signalHandler(int signal){
   wasSigint = true;
 }
 
-ArgsClient parse_args(int argc, char *argv[]){
-  ArgsClient args;
+Args parse_client_args(int argc, char *argv[]){
+  Args args;
   string protocol;
   const char* opts = "t:s:p:d:r:h";
   int opt;
@@ -122,8 +122,64 @@ ArgsClient parse_args(int argc, char *argv[]){
 
     }
   }
+  if(protocol.empty()){
+    io::exitInternalError("No transport protocol was selected.");
+  }
   if(args.hostname_ipaddress.empty()){
     io::exitInternalError("No hostname or ipaddress was given.");
+  }
+  return args;
+}
+
+Args parse_server_args(int argc, char *argv[]){
+  Args args;
+  string protocol;
+  const char* opts = "t:l:p:d:r:h";
+  int opt;
+  while ((opt = getopt(argc, argv, opts)) != -1) {
+    switch (opt) {
+      case 't':
+        protocol = str::toLower(optarg);
+        if(protocol == "tcp"){
+          args.socketType = SOCK_STREAM;
+        }
+        else if(protocol == "udp"){
+          args.socketType = SOCK_DGRAM;
+        }
+        else{
+          io::exitInternalError("Invalid transport protocol");
+        }
+        break;
+      case 'l':
+        args.hostname_ipaddress = optarg;
+        break;
+      case 'p':
+        args.server.sin_port = htons(stoi(optarg));
+        break;
+      case 'd':
+        args.udp_timeout = stoi(optarg);
+        break;
+      case 'r':
+        args.udp_retransmissions= stoi(optarg);
+        break;
+      case 'h':
+        // Print help message
+        std::cout << "Usage: " << argv[0] << " [options]" << std::endl;
+        std::cout << "Options:" << std::endl;
+        std::cout << "  -t <protocol>    Transport protocol used for connection (tcp or udp)" << std::endl;
+        std::cout << "  -l <address>     Server listening IP address (default: 0.0.0.0)" << std::endl;
+        std::cout << "  -p <port>        Server listening port (default: 4567)" << std::endl;
+        std::cout << "  -d <timeout>     UDP confirmation timeout (default: 250)" << std::endl;
+        std::cout << "  -r <retries>     Maximum number of UDP retransmissions (default: 3)" << std::endl;
+        std::cout << "  -h               Prints program help output and exits" << std::endl;
+        exit(EXIT_SUCCESS);
+      default:
+        string err = "Usage: " + string(argv[0]) + " -t <protocol> [-l <listening_address>] [-p <port>] [-d <timeout>] [-r <retries>] [-h]";
+        io::exitInternalError(err);
+    }
+  }
+  if(protocol.empty()){
+    io::exitInternalError("No transport protocol was selected.");
   }
   return args;
 }

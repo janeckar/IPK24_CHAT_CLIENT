@@ -31,7 +31,7 @@ class UDP_Transmission {
     struct sockaddr_in server{};
     int sockfd;
   public:
-    UDP_Transmission(const ArgsClient & args, int sock_fd);
+    UDP_Transmission(const Args & args, int sock_fd);
     vector<unsigned char> GetReceivedBuffer() { return recvBuffer; };
     [[nodiscard]] u_int16_t GetUdpRetransmissions() const { return udpRetransmissions; };
     [[nodiscard]] bool IsSending() const { return sending; };

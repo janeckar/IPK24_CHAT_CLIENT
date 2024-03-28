@@ -14,7 +14,7 @@
 
 const string filename = "UDP_Transmission.c";
 
-UDP_Transmission::UDP_Transmission(const ArgsClient & args, int sock_fd) : udpRetransmissions{args.udp_retransmissions} {
+UDP_Transmission::UDP_Transmission(const Args & args, int sock_fd) : udpRetransmissions{args.udp_retransmissions} {
   this->sockfd = sock_fd;
   this->server = args.server;
   this->serverOld = args.server;

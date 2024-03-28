@@ -60,7 +60,7 @@ class UDP_Session : public Session {
      * it is in not a good format
      */
     static std::unique_ptr<UDP_Packet> ReadIncomingPacket(const vector<unsigned char> & buffer);
-    static void Start(ArgsClient args, int sockfd);
+    static void Start(Args args, int sockfd);
     static void PrintReceivedPacket(UDP_Packet* receivedPacket);
 };
 

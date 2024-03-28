@@ -21,8 +21,8 @@ int main(int argc, char *argv[]) {
   // main body
   signal(SIGINT, signalHandler);
 
-  ArgsClient args;
-  args = parse_args(argc, argv);
+  Args args;
+  args = parse_client_args(argc, argv);
   int sock = connectClientSocket(args);
 
   if(args.socketType == SOCK_DGRAM){ // UDP protocol
