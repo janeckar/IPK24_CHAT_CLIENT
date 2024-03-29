@@ -14,19 +14,17 @@
 
 
 class TCP_Session : public Session {
-  private:
-    void HandleCommand(Command & cmd, TCP_Transmission & transmission, TCP_Packet & sentPacket);
-    void HandleStart(TCP_Transmission & transmission, TCP_Packet & sentPacket);
-    void HandleAuthorized(TCP_Transmission & transmission, TCP_Packet & sentPacket);
-    void HandleError(TCP_Transmission & transmission, TCP_Packet & sentPacket);
-    void HandleBye(TCP_Transmission & transmission, TCP_Packet & sentPacket);
-    void ProcessErr(TCP_Transmission & transmission, TCP_Packet & sentPacket, const string & errMsg);
-    void ProcessBye(TCP_Transmission & transmission, TCP_Packet & sentPacket);
+  protected:
+    virtual void ProcessErr(TCP_Packet & sentPacket, TCP_Transmission & transmission, const string & errMsg);
+    virtual void ProcessBye(TCP_Packet & sentPacket, TCP_Transmission & transmission);
     void SendByePacket(TCP_Packet & sentPacket, TCP_Transmission & transmission);
-    void SendErrPacket(TCP_Packet &sentPacket, TCP_Transmission &transmission, const string & errMsg);
+    void SendErrPacket(TCP_Packet & sentPacket, TCP_Transmission &transmission, const string & errMsg);
   public:
     TCP_Session() = default;
-    static void Start(int sockfd);
+    virtual void HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Transmission & transmission);
+    virtual void HandleStartOrAuth(TCP_Packet & sentPacket, TCP_Transmission & transmission);
+    virtual void HandleAuthorized(TCP_Packet & sentPacket, TCP_Transmission & transmission);
+    virtual void HandleSigint(TCP_Packet & sentPacket, TCP_Transmission & transmission);
 };
 
 

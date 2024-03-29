@@ -35,7 +35,7 @@ void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
     transmission.SetWaitingForReply();
     transmission.SendPacketWithTries();
   } else if(cmdType == Command::C_JOIN){
-    if (state != authorized){
+    if (state != open){
       io::printInternalError("You are not authorized for changing channels. Use command /help.");
       return;
     }
@@ -46,7 +46,7 @@ void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
     transmission.SendPacketWithTries();
   }
   else if (cmdType == Command::C_MSG) {
-    if (state != authorized) {
+    if (state != open) {
       io::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
       return;
     }
@@ -56,7 +56,7 @@ void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
     transmission.SendPacketWithTries();
   }
   else if (cmdType == Command::C_BYE) {
-    if(state != authorized) {
+    if(state != open && state != auth) {
       state = end;
     } else {
       SendByePacket(transmission);
@@ -64,7 +64,7 @@ void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
   }
 }
 
-void UDP_Session::HandleSessionStart(Command & cmd, UDP_Transmission & transmission){
+void UDP_Session::HandleSessionStartOrAuth(Command & commands, UDP_Transmission & transmission){
   if(!transmission.ReceivePacket()) {
     return;
   }
@@ -113,13 +113,14 @@ void UDP_Session::HandleSessionStart(Command & cmd, UDP_Transmission & transmiss
         return;
       } else if(replyPacket->GetRefMsgId() == transmission.GetSentPacketMsgID()) {
         if (replyPacket->GetResult()) { // positive Reply
-          state = authorized;
+          state = open;
         } else {
           transmission.CheckSrcPort(); // !REPLY setting default port back to sockaddr_in struct
+          state = auth;
         }
         transmission.ClearWaitingForReply();
-        if (cmd.NextCommand()) {
-          HandleCommand(cmd, transmission);
+        if (commands.NextCommand()) {
+          HandleCommand(commands, transmission);
         }
       }
     } else if (packetType == Packet::Type::ERR) {
@@ -293,6 +294,15 @@ void UDP_Session::HandleSessionTimeout(Command & commands, UDP_Transmission &tra
   }
 }
 
+void UDP_Session::HandleSigint(UDP_Transmission &transmission) {
+  if (state == open || state == auth) {
+    SendByePacket(transmission);
+  } else if(state == start) {
+    SetState(end);
+  }
+  wasSigint = false;
+}
+
 void UDP_Session::SendByePacket(UDP_Transmission &transmission) {
   state = bye;
   auto byePacket = CreateByePacket();
@@ -385,66 +395,6 @@ unique_ptr<UDP_Packet> UDP_Session::ReadIncomingPacket(const vector<unsigned cha
   }
   any_packet->ReadPacketContent();
   return any_packet;
-}
-
-void UDP_Session::Start(Args args, int sockfd) {
-  setSocketTimeout(args, sockfd);
-  UDP_Transmission transmission(args, sockfd);
-  UDP_Session session;
-  Command cmds;
-  int pollResult;
-  int pollSize = NUM_OF_FILE_DESCRIPTORS;
-  pollfd pollFds[NUM_OF_FILE_DESCRIPTORS] = {{.fd = STDIN_FILENO, .events = POLLIN},
-                                             {.fd = sockfd, .events = POLLIN}};
-  pollfd* pollFdPtr = pollFds;
-  int timeout = args.udp_timeout;
-  while(session.GetState() != end) {
-    timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && cmds.Available() ? 0 : args.udp_timeout;
-    pollResult = poll(pollFdPtr, pollSize, timeout);
-    if(wasSigint) {
-      if (session.state == authorized) {
-        session.SendByePacket(transmission);
-      } else {
-        session.state = end;
-      }
-      wasSigint = false;
-    } else if(pollResult == -1){
-      close(sockfd);
-      io::exitInternalError("poll function failed.");
-    } else if(pollResult == 0) { // timeout occurred
-      session.HandleSessionTimeout(cmds, transmission);
-    } else { // some of the file descriptors is ready to be read
-      if (pollFds[0].revents & POLLIN) { // read commands
-        if (pollFds[0].revents & POLLHUP) { // read all commands redirected from file to stdin
-          io::readRedirectedFileToStdin(cmds);
-          io::printDbg("Reads from file.");
-          pollFds[0].revents = 0;
-          ++pollFdPtr;
-          --pollSize;
-        } else { // commands from real user
-          io::printDbg("Reads from user.");
-          io::readLineFromStdin(cmds, pollFds[0].events);
-        }
-        // test if some packet is not already being sent
-        if(!transmission.IsSending() && !transmission.IsWaitingReply()) {
-          cmds.NextCommand();
-          session.HandleCommand(cmds, transmission);
-        }
-      }
-      if (pollFds[1].revents & POLLIN) { // receive packet
-        auto sessionState = session.GetState();
-        if(sessionState == start){
-          session.HandleSessionStart(cmds, transmission);
-        } else if(sessionState == authorized){
-          session.HandleSessionAuthorized(cmds, transmission);
-        } else if(sessionState == error){ // just cares only for one specific CONFIRM no more errors returned if some occur
-          session.HandleSessionError(transmission);
-        } else if(sessionState == bye){ // just cares only for one specific CONFIRM no more errors returned if some occur
-          session.HandleSessionBye(transmission);
-        }
-      }
-    }
-  }
 }
 
 void UDP_Session::PrintReceivedPacket(UDP_Packet* receivedPacket) {

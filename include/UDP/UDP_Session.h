@@ -28,29 +28,31 @@ class UDP_Session : public Session {
     uint16_t msgId = -1;
     std::unordered_set<uint16_t> receivedMsgIDs;
 
-    /**
-     * If the command which enters user is about sending packet
-     * it will sent this packet once and sets this packet to transmission class,
-     * so it is possible to retransmit this packet if no packet is received
-     * @param transmission reference to a transmission class
-     */
-    void HandleCommand(Command & strCmd, UDP_Transmission & transmission);
-    void HandleSessionStart(Command & commands, UDP_Transmission & transmission);
-    void HandleSessionAuthorized(Command & commands, UDP_Transmission & transmission);
-    void HandleSessionError(UDP_Transmission & transmission);
-    void HandleSessionBye(UDP_Transmission & transmission);
-    void HandleSessionTimeout(Command & commands, UDP_Transmission & transmission);
-    void SendByePacket(UDP_Transmission & transmission);
-    void SendErrorPacket(const string & errMsg, UDP_Transmission & transmission);
-  public:
-    UDP_Session();
-    void SetLastReceivedMsgID(uint16_t receivedMsgID) { receivedMsgIDs.insert(receivedMsgID); };
     unique_ptr<UDP_AUTH_Packet> CreateAuthPacket(const string & username, const string & display_name, const string & secret);
     unique_ptr<UDP_JOIN_Packet> CreateJoinPacket(const string & channelID);
     unique_ptr<UDP_MSG_Packet> CreateMsgPacket(const string & msg);
     unique_ptr<UDP_ERR_Packet> CreateErrPacket(const string & errmsg);
     unique_ptr<UDP_BYE_Packet> CreateByePacket();
     unique_ptr<UDP_CONFIRM_Packet> CreateConfirmPacket(uint16_t refMsgId);
+    virtual void SendByePacket(UDP_Transmission & transmission);
+    virtual void SendErrorPacket(const string & errMsg, UDP_Transmission & transmission);
+  public:
+    UDP_Session();
+    void SetLastReceivedMsgID(uint16_t receivedMsgID) { receivedMsgIDs.insert(receivedMsgID); };
+
+    /**
+     * If the command which enters user is about sending packet
+     * it will sent this packet once and sets this packet to transmission class,
+     * so it is possible to retransmit this packet if no packet is received
+     * @param transmission reference to a transmission class
+     */
+    virtual void HandleCommand(Command & strCmd, UDP_Transmission & transmission);
+    virtual void HandleSessionStartOrAuth(Command & commands, UDP_Transmission & transmission);
+    virtual void HandleSessionAuthorized(Command & commands, UDP_Transmission & transmission);
+    virtual void HandleSessionError(UDP_Transmission & transmission);
+    virtual void HandleSessionBye(UDP_Transmission & transmission);
+    virtual void HandleSessionTimeout(Command & commands, UDP_Transmission & transmission);
+    virtual void HandleSigint(UDP_Transmission & transmission);
 
     /**
      * @brief Reads from recvBuffer and returns packet class.
@@ -60,7 +62,6 @@ class UDP_Session : public Session {
      * it is in not a good format
      */
     static std::unique_ptr<UDP_Packet> ReadIncomingPacket(const vector<unsigned char> & buffer);
-    static void Start(Args args, int sockfd);
     static void PrintReceivedPacket(UDP_Packet* receivedPacket);
 };
 

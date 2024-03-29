@@ -13,11 +13,12 @@
 class Session {
   public:
     enum State{
-        start      = 0,
-        authorized = 1,
-        error      = 2,
-        bye        = 3,
-        end        = 4
+        start = 0,
+        auth  = 1,
+        open  = 2,
+        error = 3,
+        bye   = 4,
+        end   = 5
     };
   protected:
     std::string displayName;

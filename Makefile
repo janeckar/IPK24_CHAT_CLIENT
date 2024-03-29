@@ -14,8 +14,8 @@ ODIR=obj
 DEPS = $(wildcard $(IDIR)/*.h) $(wildcard $(IDIR)/*/*.h)
 SRC = $(wildcard $(SDIR)/*.cpp) $(wildcard $(SDIR)/*/*.cpp)
 OBJ = $(patsubst $(SDIR)/%.cpp, $(ODIR)/%.o, $(SRC))
-OBJ_CLIENT = $(filter-out $(SDIR)/ipk24chat-demo-server.o, $(OBJ))
-OBJ_DEMO_SERVER = $(filter-out $(SDIR)/ipk24chat-client.o, $(OBJ))
+OBJ_CLIENT = $(filter-out $(ODIR)/ipk24chat-demo-server.o, $(OBJ))
+OBJ_DEMO_SERVER = $(filter-out $(ODIR)/ipk24chat-client.o, $(OBJ))
 
 all: ipk24chat-client
 
