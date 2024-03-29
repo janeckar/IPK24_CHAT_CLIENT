@@ -4,12 +4,15 @@
  * created: 28. 3. 2024                *
  * * * * * * * * * * * * * * * * * * * */
 
+#include <set>
 #include <poll.h>
 #include "../include/logic_loop.h"
 #include "../include/helpful_functions.h"
 #include "../include/UDP/UDP_Transmission.h"
 #include "../include/UDP/UDP_Session.h"
+#include "../include/UDP/UDP_DemoServer_Session.h"
 #include "../include/Command.h"
+#include "../include/Command_Test.h"
 #include "../include/IO.h"
 #include "../include/TCP/TCP_Packet.h"
 #include "../include/TCP/TCP_Session.h"
@@ -126,8 +129,69 @@ void TCP_Client_loop(int sockfd){
   }
 }
 
-void UDP_DemoServer_loop(Args args, int sockfd) {
+void UDP_DemoServer_loop(Args args, int welcome_sock) {
+  setSocketTimeout(args, welcome_sock);
+  UDP_Transmission transmission(args, welcome_sock);
+  UDP_DemoServer_Session session;
+  Command_Test cmds;
+  int pollResult;
+  std::vector<pollfd> pollFDs;
+  pollFDs.push_back({.fd = STDIN_FILENO, .events = POLLIN});
+  pollFDs.push_back({.fd = welcome_sock, .events = POLLIN});
+  int timeout = args.udp_timeout;
+  while(session.GetState() != Session::end) {
+    timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && cmds.Available() ? 0 : args.udp_timeout;
+    pollResult = poll(pollFDs.data(), pollFDs.size(), timeout);
+    if(wasSigint) {
+      session.HandleSigint(transmission);
+    } else if(pollResult == -1){
+      close(welcome_sock);
+      io::exitInternalError("poll function failed.");
+    } else if(pollResult == 0) { // timeout occurred
+      session.HandleSessionTimeout(cmds, transmission);
+    }
+    // some of the file descriptors is ready to be read
+    for(int index = 0; index < pollFDs.size() && pollResult > 0; index++) {
+      if(!(pollFDs.at(index).revents & POLLIN)) {
+        continue;
+      }
+      pollResult--;
+      if (pollFDs.at(index).fd == STDIN_FILENO) { // read commands
+        if (pollFDs.at(index).revents & POLLHUP) { // read all commands redirected from file to stdin
+          io::readRedirectedFileToStdin(cmds);
+          io::printDbg("Reads from file.");
+          pollFDs.at(index) = pollFDs.back();
+          pollFDs.pop_back();
+          index--; // todo potential bug
+        } else { // commands from real user
+          io::printDbg("Reads from user.");
+          io::readLineFromStdin(cmds, pollFDs.at(index).events);
+        }
+        // test if some packet is not already being sent
+        if (!transmission.IsSending() && !transmission.IsWaitingReply()) {
+          cmds.NextCommand();
+          session.HandleCommand(cmds, transmission);
+        }
+      } else if (pollFDs.at(index).fd == welcome_sock) { // receive new connection packet
+        auto sessionState = session.GetState();
+        if (sessionState == Session::start || sessionState == Session::auth) {
+          session.HandleSessionStartOrAuth(cmds, transmission);
+        } else if (sessionState == Session::open) {
+          session.HandleSessionAuthorized(cmds, transmission);
+        } else if (sessionState ==
+                   Session::error) { // just cares only for one specific CONFIRM no more errors returned if some occur
+          session.HandleSessionError(transmission);
+        } else if (sessionState ==
+                   Session::bye) { // just cares only for one specific CONFIRM no more errors returned if some occur
+          session.HandleSessionBye(transmission);
+        }
+      } else {
 
+      }
+
+    }
+
+  }
 }
 
 void TCP_DemoServer_loop(int sockfd) {

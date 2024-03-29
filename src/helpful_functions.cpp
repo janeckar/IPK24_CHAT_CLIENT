@@ -164,6 +164,7 @@ Args parse_client_args(int argc, char *argv[]){
 
 Args parse_server_args(int argc, char *argv[]){
   Args args;
+  args.server.sin_addr.s_addr = INADDR_ANY;
   string protocol;
   const char* opts = "t:l:p:d:r:h";
   int opt;
@@ -183,6 +184,7 @@ Args parse_server_args(int argc, char *argv[]){
         break;
       case 'l':
         args.hostname_ipaddress = optarg;
+        inet_aton(optarg, &args.server.sin_addr);
         break;
       case 'p':
         args.server.sin_port = htons(stoi(optarg));

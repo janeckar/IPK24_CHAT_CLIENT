@@ -25,9 +25,9 @@ void TCP_Client_loop(int sockfd);
 /**
  * Main loop which handles udp demo server logic
  * @param args Arguments from command line
- * @param sockfd already bound to local interface
+ * @param welcome_sock already bound to local interface
  */
-void UDP_DemoServer_loop(Args args, int sockfd);
+void UDP_DemoServer_loop(Args args, int welcome_sock);
 
 /**
  * Main loop which handles tcp logic
