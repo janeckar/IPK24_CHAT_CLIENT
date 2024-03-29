@@ -27,6 +27,7 @@ namespace io {
     void printBye();
     void printSentPrefix();
     void printCommandHelp();
+    void printCommandTestHelp();
     void printDbg(const std::string & error);
     void exitInternalError(const std::string & error);
 

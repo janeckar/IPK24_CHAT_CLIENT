@@ -7,7 +7,7 @@
 #ifndef IPK24_CHAT_CLIENT_LOGIC_LOOP_H
 #define IPK24_CHAT_CLIENT_LOGIC_LOOP_H
 
-struct Args;
+#include "helpful_functions.h"
 
 /**
  * Main loop which handles udp logic
@@ -21,5 +21,18 @@ void UDP_Client_loop(Args args, int sockfd);
  * @param sockfd already connected socket to a server
  */
 void TCP_Client_loop(int sockfd);
+
+/**
+ * Main loop which handles udp demo server logic
+ * @param args Arguments from command line
+ * @param sockfd already bound to local interface
+ */
+void UDP_DemoServer_loop(Args args, int sockfd);
+
+/**
+ * Main loop which handles tcp logic
+ * @param sockfd welcome socket listening for connections
+ */
+void TCP_DemoServer_loop(int sockfd);
 
 #endif //IPK24_CHAT_CLIENT_LOGIC_LOOP_H

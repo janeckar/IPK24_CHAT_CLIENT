@@ -21,7 +21,11 @@ class Command {
         C_RENAME = 3,
         C_HELP = 4,
         C_MSG = 5,
-        C_BYE = 6
+        C_BYE = 6,
+        C_REPLY = 7,
+        C_EXPECT = 8,
+        C_LOOSE = 9,
+        C_ERROR = 10
     };
 
     struct AUTH {
@@ -41,7 +45,8 @@ class Command {
     struct MSG {
         std::string msg;
     };
-  private:
+
+  protected:
     Type type;
     std::variant<AUTH, JOIN, RENAME, MSG> cmdArgs;
     std::queue<string> strCommands;
@@ -59,7 +64,7 @@ class Command {
     RENAME GetRenameArgs();
     MSG GetMsgArgs();
 
-    void ReadCommand(const std::string & command);
+    virtual void ReadCommand(const std::string & command);
     void Push(const std::string & command);
     void SetEndOfFile() { endOfLineFeed = true; };
     /**
@@ -67,9 +72,9 @@ class Command {
      * and if the queue is empty nothing happens
      * @return true whether there were available command
      */
-    bool NextCommand();
+    virtual bool NextCommand();
     [[nodiscard]] bool Available() const;
-    static void PrintCommandHelp();
+    virtual void PrintCommandHelp();
 };
 
 #endif //IPK24_CHAT_CLIENT_COMMAND_H

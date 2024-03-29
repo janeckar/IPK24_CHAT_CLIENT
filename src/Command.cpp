@@ -75,6 +75,9 @@ void Command::ReadCommand(const std::string & command) {
     } else if(!command.empty()){ // message to be sent
       type = C_MSG;
       MSG msg{command};
+      if(str::isMsgContent(command)){
+        type = C_UNKNOWN;
+      }
       cmdArgs = msg;
     } else{
       type = C_UNKNOWN;

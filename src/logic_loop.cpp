@@ -125,3 +125,11 @@ void TCP_Client_loop(int sockfd){
     }
   }
 }
+
+void UDP_DemoServer_loop(Args args, int sockfd) {
+
+}
+
+void TCP_DemoServer_loop(int sockfd) {
+
+}

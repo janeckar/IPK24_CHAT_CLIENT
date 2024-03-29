@@ -48,6 +48,8 @@ void signalHandler(int signal);
  */
 int connectClientSocket(Args & args);
 
+int prepareWelcomeSocket(Args & args);
+
 /**
  * @brief Sets the socket timeout
  *

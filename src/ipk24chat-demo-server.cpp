@@ -6,6 +6,7 @@
 
 #include <csignal>
 #include "../include/helpful_functions.h"
+#include "../include/logic_loop.h"
 
 
 bool wasSigint = false;
@@ -16,8 +17,15 @@ int main(int argc, char* argv[]){
 
   Args args = parse_server_args(argc, argv);
 
+  int sockfd = prepareWelcomeSocket(args);
 
+  if(args.socketType == SOCK_DGRAM){
+    UDP_DemoServer_loop(args, sockfd);
+  } else {
+    TCP_DemoServer_loop(sockfd);
+  }
 
+  close(sockfd);
 
   return 0;
 }

@@ -80,6 +80,21 @@ void io::printCommandHelp(){
        << "========================================================================================" << endl;
 }
 
+void io::printCommandTestHelp(){
+  cout << "========================================================================================" << endl
+       << "Commands are prefixed with '/' and all fields in {} cannot contain spaces." << endl
+       << "/auth {Username} {Secret} {DisplayName} ... authorize user, sets displayName " << endl
+       << "   and joins user to default channel" << endl
+       << "/join  {ChannelID} ........................ connects to specific channel" << endl
+       << "/rename {DisplayName} ..................... locally changes user name which is displayed" << endl
+       << "/reply {result} {DisplayName} {MsgContent} ... sends reply packet" << endl
+       << "/loose {packet_type\\CONFIRM} ............. throws away specific packet" << endl
+       << "/expect {packet_type\\CONFIRM} ............ expects specific packet type" << endl
+       << "/error {errMsg} ........................... sends error packet" << endl
+       << "/help ..................................... prints this help" << endl
+       << "========================================================================================" << endl;
+}
+
 void io::exitInternalError(const std::string & error){
   printInternalError(error);
   exit(EXIT_FAILURE);

@@ -18,7 +18,7 @@ using namespace std;
 void UDP_Session::HandleCommand(Command & cmd, UDP_Transmission &transmission) {
   Command::Type cmdType = cmd.GetType();
   if (cmdType == Command::C_HELP) {
-    Command::PrintCommandHelp();
+    cmd.PrintCommandHelp();
   } else if (cmdType == Command::C_UNKNOWN) {
     io::printInternalError("Type '/help' for supported Commands.");
   } else if (cmdType == Command::C_RENAME) { // Handle rename command

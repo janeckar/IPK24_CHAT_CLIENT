@@ -63,6 +63,37 @@ int connectClientSocket(Args & args){
   return sock;
 }
 
+int prepareWelcomeSocket(Args & args) {
+  int welcome_sock = socket(AF_INET, args.socketType, 0);
+  if(welcome_sock == -1){
+    io::exitInternalError("socket function failed.");
+  }
+
+  if(args.socketType == SOCK_STREAM) {
+    int enable = 1;
+    if(setsockopt(welcome_sock, SOL_SOCKET, SO_REUSEADDR,&enable, sizeof(enable)) == -1){
+      close(welcome_sock);
+      io::exitInternalError("setsockopt failed.");
+    }
+  }
+
+  if(bind(welcome_sock, (const sockaddr*) &args.server, sizeof(args.server)) < 0){
+    close(welcome_sock);
+    io::exitInternalError("bind failed.");
+  }
+
+  if(args.socketType == SOCK_STREAM) {
+    int max_wait_connections = 1;
+    if (listen(welcome_sock, max_wait_connections) < 0)
+    {
+      close(welcome_sock);
+      io::exitInternalError("listen failed.");
+    }
+  }
+
+  return welcome_sock;
+}
+
 void setSocketTimeout(const Args & args, int sockfd){
   timeval timeout{.tv_sec = 0, .tv_usec = args.udp_timeout};
   if(setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == -1){
