@@ -50,7 +50,7 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
     auto renameArgs = cmd.GetRenameArgs();
     displayName = renameArgs.displayName;
   } else if (cmdType == Command::C_AUTH) {
-    if (state != START) {
+    if (state != START && state != AUTH) {
       io::printInternalError("Already authorized try another command or message with use of /help.");
       return;
     }
@@ -82,10 +82,10 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
     transmission.SendPacket(sentPacket);
   }
   else if (cmdType == Command::C_BYE) {
-    if(state != OPEN && state != AUTH) {
-      state = END;
+    if(state == START) {
+      state = EXIT;
       shutdown(transmission.GetSockFd(), SHUT_RDWR);
-    } else {
+    } else if(state != ERROR && state != BYE) {
       ProcessBye(sentPacket, transmission);
     }
   }
@@ -145,7 +145,7 @@ void TCP_Session::HandleAuthorized(TCP_Packet & sentPacket, TCP_Transmission &tr
       } else if(packetType == Packet::ERR){
         ProcessBye(sentPacket, transmission);
       } else if(packetType == Packet::BYE) {
-        state = END;
+        state = EXIT;
         shutdown(transmission.GetSockFd(), SHUT_RDWR);
       } else if(packetType != Packet::MSG){
         string errMsg = "Got packet " + Packet::type_str.at(packetType) + "but expected MSG, REPLY, CONFIRM or ERR packet.";
@@ -163,7 +163,7 @@ void TCP_Session::HandleSigint(TCP_Packet & sentPacket, TCP_Transmission &transm
   if (state == OPEN || state == AUTH) {
     ProcessBye(sentPacket, transmission);
   } else if(state == START) {
-    SetState(END);
+    SetState(EXIT);
   }
   wasSigint = false;
 }

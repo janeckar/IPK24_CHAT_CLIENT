@@ -155,7 +155,7 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
       session.HandleSessionTimeout(cmds, transmission);
     }
     // some of the file descriptors is ready to be read
-    for(int index = 0; index < pollFDs.size() && pollResult > 0; index++) {
+    for(unsigned int index = 0; index < pollFDs.size() && pollResult > 0; index++) {
       if(!(pollFDs.at(index).revents & POLLIN)) {
         continue;
       }
@@ -179,9 +179,9 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
       } else if (pollFDs.at(index).fd == welcome_sock) { // receive new connection packet
         auto sessionState = session.GetState();
         if (sessionState == Session::START || sessionState == Session::AUTH) {
-          session.HandleSessionStart(cmds, transmission);
+          session.HandleSessionStart(transmission);
         } else if (sessionState == Session::OPEN) {
-          session.HandleSessionAuthorized(cmds, transmission);
+          session.HandleSessionAuthorized(transmission);
         } else if (sessionState == Session::ERROR) {
           session.HandleSessionError(transmission);
         } else if (sessionState == Session::BYE) {

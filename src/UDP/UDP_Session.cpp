@@ -225,6 +225,7 @@ void UDP_Session::HandleSessionBye(UDP_Transmission &transmission) {
       ProcessAnyPacketWithoutConfirm(packet.get(), transmission);
     } else if(!packet->AnyError()){ // CONFIRM packet received
       if (packet->GetMsgId() == transmission.GetSentPacketMsgID()) {
+        transmission.ClearPacketToBeSent();
         PrepareEnd(transmission);
       }
     }

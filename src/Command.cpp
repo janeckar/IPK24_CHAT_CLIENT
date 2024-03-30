@@ -54,28 +54,28 @@ void Command::ReadCommand(const std::string & command) {
   stringstream cmd_stream(command);
   string cmd_word;
   string arguments;
-  if(cmd_stream.good()){
+  if(cmd_stream.good()) {
     int c = cmd_stream.get();
     // command section
-    if(c == '/'){
+    if (c == '/') {
       cmd_stream >> cmd_word;
       cmd_word = str::toLower(cmd_word);
       getline(cmd_stream, arguments);
-      if(cmd_word == "AUTH"){
+      if (cmd_word == "auth") {
         ParseAuthArguments(arguments);
-      } else if (cmd_word == "join"){
+      } else if (cmd_word == "join") {
         ParseJoinArguments(arguments);
-      } else if (cmd_word == "rename"){
+      } else if (cmd_word == "rename") {
         ParseRenameArguments(arguments);
-      } else if (cmd_word == "help"){
+      } else if (cmd_word == "help") {
         type = C_HELP;
-      } else{
+      } else {
         type = C_UNKNOWN;
       }
     } else if(!command.empty()){ // message to be sent
       type = C_MSG;
       MSG msg{command};
-      if(str::isMsgContent(command)){
+      if(!str::isMsgContent(command)){
         type = C_UNKNOWN;
       }
       cmdArgs = msg;
