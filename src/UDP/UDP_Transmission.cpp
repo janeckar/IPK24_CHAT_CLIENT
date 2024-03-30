@@ -27,8 +27,9 @@ void UDP_Transmission::SetPacketToBeSend(unique_ptr<UDP_Packet> packet) {
   sending = true;
 }
 
-void UDP_Transmission::ClearPacketToBeSent(){
-  sending = false;
+void UDP_Transmission::SetWaitingAny() {
+  waitingAny = true;
+  tries = udpRetransmissions + 1;
 }
 
 void UDP_Transmission::SendPacket(UDP_Packet* packet) {

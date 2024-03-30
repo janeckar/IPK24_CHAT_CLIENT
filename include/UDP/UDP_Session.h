@@ -35,6 +35,9 @@ class UDP_Session : public Session {
     unique_ptr<UDP_CONFIRM_Packet> CreateConfirmPacket(uint16_t refMsgId);
     virtual void SendByePacket(UDP_Transmission & transmission);
     virtual void SendErrorPacket(const string & errMsg, UDP_Transmission & transmission);
+    void PrintAndSendErrorPacket(const std::string & errMsg, UDP_Transmission & transmission);
+    void ProcessAnyPacketWithoutConfirm(UDP_Packet* recvPacket, UDP_Transmission & transmission);
+    void PrepareEnd(UDP_Transmission & transmission);
   public:
     UDP_Session();
     void SetLastReceivedMsgID(uint16_t receivedMsgID) { receivedMsgIDs.insert(receivedMsgID); };
@@ -46,10 +49,12 @@ class UDP_Session : public Session {
      * @param transmission reference to a transmission class
      */
     virtual void HandleCommand(Command & strCmd, UDP_Transmission & transmission);
-    virtual void HandleSessionStartOrAuth(Command & commands, UDP_Transmission & transmission);
-    virtual void HandleSessionAuthorized(Command & commands, UDP_Transmission & transmission);
+    virtual void HandleSessionStart(UDP_Transmission & transmission);
+    virtual void HandleSessionAuth(UDP_Transmission & transmission);
+    virtual void HandleSessionAuthorized(UDP_Transmission & transmission);
     virtual void HandleSessionError(UDP_Transmission & transmission);
     virtual void HandleSessionBye(UDP_Transmission & transmission);
+    virtual void HandleSessionEnd(UDP_Transmission & transmission);
     virtual void HandleSessionTimeout(Command & commands, UDP_Transmission & transmission);
     virtual void HandleSigint(UDP_Transmission & transmission);
 

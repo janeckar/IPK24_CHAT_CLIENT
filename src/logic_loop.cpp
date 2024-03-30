@@ -28,8 +28,8 @@ void UDP_Client_loop(Args args, int sockfd) {
                                              {.fd = sockfd, .events = POLLIN}};
   pollfd* pollFdPtr = pollFds;
   int timeout = args.udp_timeout;
-  while(session.GetState() != Session::end) {
-    timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && cmds.Available() ? 0 : args.udp_timeout;
+  while(session.GetState() != Session::EXIT) {
+    timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && !transmission.IsWaitingAny() && cmds.Available() ? 0 : args.udp_timeout;
     pollResult = poll(pollFdPtr, pollSize, timeout);
     if(wasSigint) {
       session.HandleSigint(transmission);
@@ -58,14 +58,18 @@ void UDP_Client_loop(Args args, int sockfd) {
       }
       if (pollFds[1].revents & POLLIN) { // receive packet
         auto sessionState = session.GetState();
-        if(sessionState == Session::start || sessionState == Session::auth){
-          session.HandleSessionStartOrAuth(cmds, transmission);
-        } else if(sessionState == Session::open){
-          session.HandleSessionAuthorized(cmds, transmission);
-        } else if(sessionState == Session::error){ // just cares only for one specific CONFIRM no more errors returned if some occur
+        if(sessionState == Session::START){
+          session.HandleSessionStart(transmission);
+        } else if (sessionState == Session::AUTH){
+          session.HandleSessionAuth(transmission);
+        } else if(sessionState == Session::OPEN){
+          session.HandleSessionAuthorized(transmission);
+        } else if(sessionState == Session::ERROR){
           session.HandleSessionError(transmission);
-        } else if(sessionState == Session::bye){ // just cares only for one specific CONFIRM no more errors returned if some occur
+        } else if(sessionState == Session::BYE){
           session.HandleSessionBye(transmission);
+        } else if(sessionState == Session::END){
+          session.HandleSessionEnd(transmission);
         }
       }
     }
@@ -83,7 +87,7 @@ void TCP_Client_loop(int sockfd){
                                              {.fd = sockfd, .events = POLLIN | POLLRDHUP}};
   pollfd* pollFdPtr = pollFDs;
   int timeout;
-  while((session.GetState()) != Session::end){
+  while((session.GetState()) != Session::EXIT){
     timeout = !transmission.IsWaitingReply() && cmds.Available() ? 0 : -1;
     pollResult = poll(pollFDs, pollSize, timeout);
     if(wasSigint){
@@ -113,17 +117,17 @@ void TCP_Client_loop(int sockfd){
       }
       if(pollFDs[1].revents & POLLIN){ // received bytes from server
         transmission.ReceivePacket(); // receive bytes from server
-        if(session.GetState() == Session::start || session.GetState() == Session::auth){
+        if(session.GetState() == Session::START || session.GetState() == Session::AUTH){
           session.HandleStartOrAuth(sentPacket, transmission);
         }
-        if(session.GetState() == Session::open) {
+        if(session.GetState() == Session::OPEN) {
           session.HandleAuthorized(sentPacket, transmission);
         }
       }
       if(pollFDs[1].revents & POLLRDHUP){
         io::printInternalError("Server closed connection.");
         shutdown(transmission.GetSockFd(), SHUT_RDWR);
-        session.SetState(Session::end);
+        session.SetState(Session::END);
       }
     }
   }
@@ -139,7 +143,7 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
   pollFDs.push_back({.fd = STDIN_FILENO, .events = POLLIN});
   pollFDs.push_back({.fd = welcome_sock, .events = POLLIN});
   int timeout = args.udp_timeout;
-  while(session.GetState() != Session::end) {
+  while(session.GetState() != Session::EXIT) {
     timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && cmds.Available() ? 0 : args.udp_timeout;
     pollResult = poll(pollFDs.data(), pollFDs.size(), timeout);
     if(wasSigint) {
@@ -174,15 +178,13 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
         }
       } else if (pollFDs.at(index).fd == welcome_sock) { // receive new connection packet
         auto sessionState = session.GetState();
-        if (sessionState == Session::start || sessionState == Session::auth) {
-          session.HandleSessionStartOrAuth(cmds, transmission);
-        } else if (sessionState == Session::open) {
+        if (sessionState == Session::START || sessionState == Session::AUTH) {
+          session.HandleSessionStart(cmds, transmission);
+        } else if (sessionState == Session::OPEN) {
           session.HandleSessionAuthorized(cmds, transmission);
-        } else if (sessionState ==
-                   Session::error) { // just cares only for one specific CONFIRM no more errors returned if some occur
+        } else if (sessionState == Session::ERROR) {
           session.HandleSessionError(transmission);
-        } else if (sessionState ==
-                   Session::bye) { // just cares only for one specific CONFIRM no more errors returned if some occur
+        } else if (sessionState == Session::BYE) {
           session.HandleSessionBye(transmission);
         }
       } else {

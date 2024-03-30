@@ -61,7 +61,7 @@ void Command::ReadCommand(const std::string & command) {
       cmd_stream >> cmd_word;
       cmd_word = str::toLower(cmd_word);
       getline(cmd_stream, arguments);
-      if(cmd_word == "auth"){
+      if(cmd_word == "AUTH"){
         ParseAuthArguments(arguments);
       } else if (cmd_word == "join"){
         ParseJoinArguments(arguments);

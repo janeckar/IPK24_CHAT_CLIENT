@@ -13,16 +13,17 @@
 class Session {
   public:
     enum State{
-        start = 0,
-        auth  = 1,
-        open  = 2,
-        error = 3,
-        bye   = 4,
-        end   = 5
+        START = 0,
+        AUTH  = 1,
+        OPEN  = 2,
+        ERROR = 3,
+        BYE   = 4,
+        END   = 5,
+        EXIT  = 6
     };
   protected:
     std::string displayName;
-    State state = start;
+    State state = START;
   public:
     [[nodiscard]] std::string GetDisplayName() const { return displayName; };
     void SetDisplayName(const std::string & display_name) { displayName = display_name; };

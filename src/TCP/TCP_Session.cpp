@@ -16,13 +16,13 @@
 void TCP_Session::ProcessErr( TCP_Packet &sentPacket, TCP_Transmission &transmission, const string & errMsg) {
   SendErrPacket(sentPacket, transmission, errMsg);
   SendByePacket(sentPacket, transmission);
-  state = end;
+  state = END;
   shutdown(transmission.GetSockFd(), SHUT_RDWR);
 }
 
 void TCP_Session::ProcessBye(TCP_Packet & sentPacket, TCP_Transmission & transmission) {
   SendByePacket(sentPacket, transmission);
-  state = end;
+  state = END;
   shutdown(transmission.GetSockFd(), SHUT_RDWR);
 }
 
@@ -50,7 +50,7 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
     auto renameArgs = cmd.GetRenameArgs();
     displayName = renameArgs.displayName;
   } else if (cmdType == Command::C_AUTH) {
-    if (state != start) {
+    if (state != START) {
       io::printInternalError("Already authorized try another command or message with use of /help.");
       return;
     }
@@ -61,7 +61,7 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
     transmission.SendPacket(sentPacket);
     transmission.SetWaitingForReply();
   } else if(cmdType == Command::C_JOIN){
-    if (state != open){
+    if (state != OPEN){
       io::printInternalError("You are not authorized for changing channels. Use command /help.");
       return;
     }
@@ -72,8 +72,8 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
     transmission.SetWaitingForReply();
   }
   else if (cmdType == Command::C_MSG) {
-    if (state != open) {
-      io::printInternalError("To be able to send messages first authorize with use of /auth, for more type /help");
+    if (state != OPEN) {
+      io::printInternalError("To be able to send messages first authorize with use of /AUTH, for more type /help");
       return;
     }
     Command::MSG msgArgs = cmd.GetMsgArgs();
@@ -82,8 +82,8 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
     transmission.SendPacket(sentPacket);
   }
   else if (cmdType == Command::C_BYE) {
-    if(state != open && state != auth) {
-      state = end;
+    if(state != OPEN && state != AUTH) {
+      state = END;
       shutdown(transmission.GetSockFd(), SHUT_RDWR);
     } else {
       ProcessBye(sentPacket, transmission);
@@ -94,7 +94,7 @@ void TCP_Session::HandleCommand(Command & cmd, TCP_Packet & sentPacket, TCP_Tran
 void TCP_Session::HandleStartOrAuth(TCP_Packet &sentPacket, TCP_Transmission & transmission) {
   TCP_Packet recvPacket;
   try {
-    while (transmission.IsPendingMessage() && state == start) {
+    while (transmission.IsPendingMessage() && state == START) {
       string pendingMsg = transmission.GetPendingMessage();
       recvPacket.SetMsg(pendingMsg);
       recvPacket.ReadPacketContent();
@@ -108,9 +108,9 @@ void TCP_Session::HandleStartOrAuth(TCP_Packet &sentPacket, TCP_Transmission & t
       if(packetType == Packet::REPLY){
         transmission.ClearWaitingForReply();
         if(recvPacket.GetResult()){
-          state = open;
+          state = OPEN;
         } else {
-          state = auth;
+          state = AUTH;
         }
       } else if(packetType == Packet::ERR){
         ProcessBye(sentPacket, transmission);
@@ -129,7 +129,7 @@ void TCP_Session::HandleStartOrAuth(TCP_Packet &sentPacket, TCP_Transmission & t
 void TCP_Session::HandleAuthorized(TCP_Packet & sentPacket, TCP_Transmission &transmission) {
   TCP_Packet recvPacket;
   try {
-    while (transmission.IsPendingMessage() && state == open) {
+    while (transmission.IsPendingMessage() && state == OPEN) {
       string pendingMsg = transmission.GetPendingMessage();
       recvPacket.SetMsg(pendingMsg);
       recvPacket.ReadPacketContent();
@@ -145,7 +145,7 @@ void TCP_Session::HandleAuthorized(TCP_Packet & sentPacket, TCP_Transmission &tr
       } else if(packetType == Packet::ERR){
         ProcessBye(sentPacket, transmission);
       } else if(packetType == Packet::BYE) {
-        state = end;
+        state = END;
         shutdown(transmission.GetSockFd(), SHUT_RDWR);
       } else if(packetType != Packet::MSG){
         string errMsg = "Got packet " + Packet::type_str.at(packetType) + "but expected MSG, REPLY, CONFIRM or ERR packet.";
@@ -160,10 +160,10 @@ void TCP_Session::HandleAuthorized(TCP_Packet & sentPacket, TCP_Transmission &tr
 }
 
 void TCP_Session::HandleSigint(TCP_Packet & sentPacket, TCP_Transmission &transmission) {
-  if (state == open || state == auth) {
+  if (state == OPEN || state == AUTH) {
     ProcessBye(sentPacket, transmission);
-  } else if(state == start) {
-    SetState(end);
+  } else if(state == START) {
+    SetState(END);
   }
   wasSigint = false;
 }

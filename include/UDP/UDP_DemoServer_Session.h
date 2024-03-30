@@ -19,10 +19,12 @@ class UDP_DemoServer_Session : public UDP_Session {
      * @param transmission reference to a transmission class
      */
     void HandleCommand(Command & strCmd, UDP_Transmission & transmission) override;
-    void HandleSessionStartOrAuth(Command & commands, UDP_Transmission & transmission) override;
-    void HandleSessionAuthorized(Command & commands, UDP_Transmission & transmission) override;
+    void HandleSessionStart(UDP_Transmission & transmission) override;
+    void HandleSessionAuth(UDP_Transmission & transmission) override;
+    void HandleSessionAuthorized(UDP_Transmission & transmission) override;
     void HandleSessionError(UDP_Transmission & transmission) override;
     void HandleSessionBye(UDP_Transmission & transmission) override;
+    void HandleSessionEnd(UDP_Transmission & transmission) override;
     void HandleSessionTimeout(Command & commands, UDP_Transmission & transmission) override;
     void HandleSigint(UDP_Transmission & transmission) override;
 };

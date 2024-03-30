@@ -26,6 +26,7 @@ class UDP_Transmission {
     unique_ptr<UDP_Packet> sentPacket = nullptr;
     bool sending = false;
     bool waitingReply = false;
+    bool waitingAny = false;
     int tries = 0; // 0 ... all tries were used, N > 0 ... have N tries to send packet
     struct sockaddr_in serverOld{};
     struct sockaddr_in server{};
@@ -36,12 +37,15 @@ class UDP_Transmission {
     [[nodiscard]] u_int16_t GetUdpRetransmissions() const { return udpRetransmissions; };
     [[nodiscard]] bool IsSending() const { return sending; };
     [[nodiscard]] bool IsWaitingReply() const { return waitingReply; };
+    [[nodiscard]] bool IsWaitingAny() const { return waitingAny; };
     void DecreseTries() { tries--; };
     void SetWaitingForReply() { waitingReply = true; };
     void ClearWaitingForReply() { waitingReply = false; };
     [[nodiscard]] bool IsGood() const { return tries > 0; };
     void SetPacketToBeSend(unique_ptr<UDP_Packet> packet);
-    void ClearPacketToBeSent();
+    void ClearPacketToBeSent() { sending = false; };
+    void SetWaitingAny();
+    void ClearWaitingAny() { waitingAny = false; };
     uint16_t GetSentPacketMsgID() { return sentPacket->GetMsgId(); };
     /**
      * Send packet just one time
