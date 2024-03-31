@@ -125,9 +125,9 @@ void TCP_Client_loop(int sockfd){
         }
       }
       if(pollFDs[1].revents & POLLRDHUP){
-        io::printInternalError("Server closed connection.");
+        io::printDbg("Server closed connection.");
         shutdown(transmission.GetSockFd(), SHUT_RDWR);
-        session.SetState(Session::END);
+        session.SetState(Session::EXIT);
       }
     }
   }
