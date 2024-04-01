@@ -1,5 +1,8 @@
-Je nutné zmínit neúplnou rovnost s automatem definujícího chování v zadání. Jedná se o závěrečný stav,
-ve kterém dle automatu by měla klientská aplikace setrvat po nějakou dobu a zachytit pakety, ale na ty
-již není odeslána žádná odpověď. Nikde tedy nebylo uvedeno, jak dlouho by měla klientská aplikace čekat,
-a tak jsem se rozhodl, že jakmile klient odešle spolehlivě potvrzenou zprávu BYE, bude spojení a klient
-neodkladně ukončeno. Tuto vlastnost by již měl zajistit operační systém.
+## Stručné informace implementovaných funkcí
+- byla implementována TCP i UDP varianta
+- není ošetřen případ při použití send, kdy by mohlo dojít k odeslání méně bytů než klientská aplikace požaduje
+- klient zvládne číst příkazy jak od uživatele, tak i z roury, nebo i z přesměrovaného souboru na stdin
+- pro asynchronní chování bylo využito systémové volání poll(...)
+- byl navíc přídán flag -g pro povolení debug výstupu
+- klientská aplikace pokaždé po ukončení spojení při UDP komunikaci čeká tolikrát dle početu znovuzasání a to pokaždé po dobu trvání timeoutu.
+- dále si nejsem vědom dalších nedostatků
