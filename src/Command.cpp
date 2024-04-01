@@ -73,6 +73,7 @@ void Command::ReadCommand(const std::string & command) {
         type = C_UNKNOWN;
       }
     } else if(!command.empty()){ // message to be sent
+      io::printDbg("got here");
       type = C_MSG;
       MSG msg{command};
       if(!str::isMsgContent(command)){

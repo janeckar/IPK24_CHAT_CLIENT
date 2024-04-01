@@ -20,7 +20,7 @@ const int MAX_PACKET_LENGHT = 1500;
 const int ANY_PORT = 0;
 
 struct Args {
-    struct sockaddr_in server = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
+    struct sockaddr_in remoteHost = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
     __socket_type socketType = SOCK_STREAM;
     std::string hostname_ipaddress;
     int udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;

@@ -1,0 +1,6 @@
+/auth xjanec34 valid-secret-with-some-randomness Temeraire
+/join trubadur
+zprava pro test
+/rename Marigold
+/join bard
+Na svou loutnu hral.

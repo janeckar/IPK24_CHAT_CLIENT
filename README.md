@@ -42,4 +42,112 @@ souboru na stdin a dokonce i přesměrování textového souboru pomocí roury.
 
 Zatím není ošetřen případ kdy by se mohlo stát, že send metoda odešle méně dat než bylo původně zamíšleno a tím může dojít nakonec ke ztrátě dat.
 ## 4. Testování
+### UDP - Běžná komunikace
+#### Vstup klienta:
+```text
+/auth xjanec34 valid-secret-with-some-randomness Temeraire
+/join trubadur
+zprava pro test
+/rename Marigold
+/join bard
+Na svou loutnu hral.
+```
+#### Očekávaný i Skutečný výstup:
+```text
+$ ./ipk24chat-client -t udp -s anton5.fit.vutbr.cz <test/no_error.txt
+Success: Authentication successful.
+Server: Temeraire joined trubadur.
+Success: Channel trubadur successfully joined.
+Server: Marigold joined bard.
+Success: Channel bard successfully joined.  
+```
+
+### UDP - První příkaz AUTH nemá validní secret
+#### Vstup klienta:
+```text
+/auth notvalid invalid_secret Temeraire
+/auth xjanec34 valid-secret-with-some-randomness Temeraire
+/join trubadur
+zprava pro test
+/rename Marigold
+/join bard
+Na svou loutnu hral.
+```
+#### Očekávaný i Skutečný výstup:
+```text
+$ ./ipk24chat-client -t udp -s anton5.fit.vutbr.cz <test/invalid_secret.txt
+ERR: Type '/help' for supported Commands.
+Success: Authentication successful.
+Server: Temeraire joined trubadur.
+Success: Channel trubadur successfully joined.
+Server: Marigold joined bard.
+Success: Channel bard successfully joined.  
+```
+
+### UDP - První příkaz AUTH má validní, ale špatný secret
+#### Vstup klienta:
+```text
+/auth notvalid invalid0secret Temeraire
+/auth xjanec34 valid-secret-with-some-randomness Temeraire
+/join trubadur
+zprava pro test
+/rename Marigold
+/join bard
+Na svou loutnu hral.
+```
+#### Očekávaný i Skutečný výstup:
+```text
+$ ./ipk24chat-client -t udp -s anton5.fit.vutbr.cz <test/bad_secret.txt
+Failure: Authentication failed - Provided user secret is not valid.
+Success: Authentication successful.
+Server: Temeraire joined discord.general.
+Server: Temeraire joined trubadur.
+Success: Channel trubadur successfully joined.
+Server: Marigold joined bard.
+Success: Channel bard successfully joined.  
+```
+
+### TCP - Běžná komunikace
+#### Vstup klienta:
+```text
+/auth xjanec34 valid-secret-with-some-randomness Temeraire
+/join trubadur
+zprava pro test
+/rename Marigold
+/join bard
+Na svou loutnu hral.
+```
+#### Očekávaný i Skutečný výstup:
+```text
+$ ./ipk24chat-client -t tcp -s anton5.fit.vutbr.cz <test/no_error.txt
+Success: Authentication successful.
+Server: Temeraire joined discord.general.
+Server: Temeraire joined trubadur.
+Success: Channel trubadur successfully joined.
+Server: Marigold joined bard.
+Success: Channel bard successfully joined.
+```
+
+### TCP - První příkaz AUTH nemá validní secret
+#### Vstup klienta:
+```text
+/auth notvalid invalid_secret Temeraire
+/auth xjanec34 valid-secret-with-some-randomness Temeraire
+/join trubadur
+zprava pro test
+/rename Marigold
+/join bard
+Na svou loutnu hral.
+```
+#### Očekávaný i Skutečný výstup:
+```
+$ ./ipk24chat-client -t tcp -s anton5.fit.vutbr.cz <test/invalid_secret.txt
+ERR: Type '/help' for supported Commands.
+Success: Authentication successful.
+Server: Temeraire joined discord.general.
+Success: Channel trubadur successfully joined.
+Server: Temeraire joined trubadur.
+Server: Marigold joined bard.
+Success: Channel bard successfully joined.
+```
 ## Literatura

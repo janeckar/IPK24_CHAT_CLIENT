@@ -21,7 +21,7 @@ int connectClientSocket(Args & args){
   addrinfo* result, *result_ptr;
   addrinfo hints{.ai_family = AF_INET,
                  .ai_socktype = args.socketType};
-  string str_server_port = to_string(ntohs(args.server.sin_port));
+  string str_server_port = to_string(ntohs(args.remoteHost.sin_port));
   int status = getaddrinfo(args.hostname_ipaddress.c_str(), str_server_port.c_str(), &hints, &result);
   if(status != 0){
     string err = "getaddrinfo: " + string(gai_strerror(status));
@@ -48,7 +48,7 @@ int connectClientSocket(Args & args){
         }
       }
       auto sa_in = reinterpret_cast<const sockaddr_in*>(result_ptr->ai_addr);
-      args.server.sin_addr = sa_in->sin_addr;
+      args.remoteHost.sin_addr = sa_in->sin_addr;
       break; // Success
     }
     close(sock);
@@ -77,7 +77,7 @@ int prepareWelcomeSocket(Args & args) {
     }
   }
 
-  if(bind(welcome_sock, (const sockaddr*) &args.server, sizeof(args.server)) < 0){
+  if(bind(welcome_sock, (const sockaddr*) &args.remoteHost, sizeof(args.remoteHost)) < 0){
     close(welcome_sock);
     io::exitInternalError("bind failed.");
   }
@@ -108,7 +108,7 @@ void signalHandler(int signal){
 Args parse_client_args(int argc, char *argv[]){
   Args args;
   string protocol;
-  const char* opts = "t:s:p:d:r:h";
+  const char* opts = "t:s:p:d:r:hg";
   int opt;
   while ((opt = getopt(argc, argv, opts)) != -1) {
     switch (opt) {
@@ -128,7 +128,7 @@ Args parse_client_args(int argc, char *argv[]){
         args.hostname_ipaddress = optarg;
         break;
       case 'p':
-        args.server.sin_port = htons(stoi(optarg));
+        args.remoteHost.sin_port = htons(stoi(optarg));
         break;
       case 'd':
         args.udp_timeout = stoi(optarg);
@@ -146,11 +146,14 @@ Args parse_client_args(int argc, char *argv[]){
         std::cout << "  -d <timeout>     UDP confirmation timeout (default: 250)" << std::endl;
         std::cout << "  -r <retries>     Maximum number of UDP retransmissions (default: 3)" << std::endl;
         std::cout << "  -h               Prints program help output and exits" << std::endl;
+        std::cout << "  -g               Enables debug mode" << std::endl;
         exit(EXIT_SUCCESS);
+      case 'g':
+        io::debug = true;
+        break;
       default:
         string err = "Usage: " + string(argv[0]) + " -t <protocol> -s <address> [-p <port>] [-d <timeout>] [-r <retries>] [-h]";
         io::exitInternalError(err);
-
     }
   }
   if(protocol.empty()){
@@ -164,7 +167,7 @@ Args parse_client_args(int argc, char *argv[]){
 
 Args parse_server_args(int argc, char *argv[]){
   Args args;
-  args.server.sin_addr.s_addr = INADDR_ANY;
+  args.remoteHost.sin_addr.s_addr = INADDR_ANY;
   string protocol;
   const char* opts = "t:l:p:d:r:h";
   int opt;
@@ -184,10 +187,10 @@ Args parse_server_args(int argc, char *argv[]){
         break;
       case 'l':
         args.hostname_ipaddress = optarg;
-        inet_aton(optarg, &args.server.sin_addr);
+        inet_aton(optarg, &args.remoteHost.sin_addr);
         break;
       case 'p':
-        args.server.sin_port = htons(stoi(optarg));
+        args.remoteHost.sin_port = htons(stoi(optarg));
         break;
       case 'd':
         args.udp_timeout = stoi(optarg);

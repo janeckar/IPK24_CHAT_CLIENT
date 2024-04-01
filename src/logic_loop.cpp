@@ -142,7 +142,7 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
   std::vector<pollfd> pollFDs;
   pollFDs.push_back({.fd = STDIN_FILENO, .events = POLLIN});
   pollFDs.push_back({.fd = welcome_sock, .events = POLLIN});
-  int timeout = args.udp_timeout;
+  int timeout;
   while(session.GetState() != Session::EXIT) {
     timeout = !transmission.IsSending() && !transmission.IsWaitingReply() && cmds.Available() ? 0 : args.udp_timeout;
     pollResult = poll(pollFDs.data(), pollFDs.size(), timeout);
@@ -166,17 +166,19 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
           io::printDbg("Reads from file.");
           pollFDs.at(index) = pollFDs.back();
           pollFDs.pop_back();
-          index--; // todo potential bug
+          index--;
         } else { // commands from real user
           io::printDbg("Reads from user.");
           io::readLineFromStdin(cmds, pollFDs.at(index).events);
         }
         // test if some packet is not already being sent
-        if (!transmission.IsSending() && !transmission.IsWaitingReply()) {
+        if (!transmission.IsSending()) {
           cmds.NextCommand();
           session.HandleCommand(cmds, transmission);
         }
       } else if (pollFDs.at(index).fd == welcome_sock) { // receive new connection packet
+        transmission.ReceivePacket();
+      } else {
         auto sessionState = session.GetState();
         if (sessionState == Session::START || sessionState == Session::AUTH) {
           session.HandleSessionStart(transmission);
@@ -187,8 +189,6 @@ void UDP_DemoServer_loop(Args args, int welcome_sock) {
         } else if (sessionState == Session::BYE) {
           session.HandleSessionBye(transmission);
         }
-      } else {
-
       }
 
     }

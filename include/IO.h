@@ -12,7 +12,7 @@
 #include "Command.h"
 
 namespace io {
-    const bool debug = false; // TODO before release set to false
+    extern bool debug;
     // output
     void printIncomingError(const std::string & displayName, const std::string & messageContent);
     void printInternalError(const std::string & errorMsg);

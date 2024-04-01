@@ -116,6 +116,9 @@ void io::readRedirectedFileToStdin(Command & commands) {
   } while (cin.gcount() == BUFFER_SIZE);
   // push all lines into queue
   while (getline(file, line)) {
+    if(line.back() == '\r'){
+      line.pop_back();
+    }
     commands.Push(line);
   }
   commands.SetEndOfFile();
@@ -125,6 +128,9 @@ void io::readLineFromStdin(Command & commands, short & pollEvents) {
   string line;
   getline(cin, line);
   if(!cin.eof()) {
+    if(line.back() == '\r'){
+      line.pop_back();
+    }
     commands.Push(line);
   } else {
     commands.SetEndOfFile();

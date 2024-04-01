@@ -28,11 +28,12 @@ class UDP_Transmission {
     bool waitingReply = false;
     bool waitingAny = false;
     int tries = 0; // 0 ... all tries were used, N > 0 ... have N tries to send packet
-    struct sockaddr_in serverOld{};
-    struct sockaddr_in server{};
+    struct sockaddr_in remoteHostOld{};
+    struct sockaddr_in remoteHost{};
     int sockfd;
   public:
     UDP_Transmission(const Args & args, int sock_fd);
+    UDP_Transmission(struct sockaddr_in remote_host, uint16_t udp_retransmission, int sock_fd);
     vector<unsigned char> GetReceivedBuffer() { return recvBuffer; };
     [[nodiscard]] u_int16_t GetUdpRetransmissions() const { return udpRetransmissions; };
     [[nodiscard]] bool IsSending() const { return sending; };
@@ -47,6 +48,7 @@ class UDP_Transmission {
     void SetWaitingAny();
     void ClearWaitingAny() { waitingAny = false; };
     uint16_t GetSentPacketMsgID() { return sentPacket->GetMsgId(); };
+    struct sockaddr_in GetRemoteHostAddress() { return remoteHost; };
     /**
      * Send packet just one time
      * @param packet packet to be sent
