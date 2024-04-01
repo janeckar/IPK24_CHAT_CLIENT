@@ -15,9 +15,9 @@ class UDP_BYE_Packet : public UDP_Packet {
     explicit UDP_BYE_Packet(unsigned short msgId);
     explicit UDP_BYE_Packet(const vector<unsigned char> &new_buffer);
     void WritePacketContent() override;
-    Type GetPacketType() override;
+    [[nodiscard]] Type GetPacketType() const override;
     void ReadPacketContent() override;
-    void PrintPacket() override;
+    void PrintPacket() const override;
 };
 
 

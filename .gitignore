@@ -31,6 +31,7 @@
 *.exe
 *.out
 *.app
+ipk24chat-client
 
 # ---> CMake
 CMakeLists.txt.user
@@ -38,7 +39,6 @@ CMakeCache.txt
 CMakeFiles
 CMakeScripts
 Testing
-Makefile
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json
@@ -48,4 +48,9 @@ cmake-build-debug
 
 # Clion
 /*.idea
+
+# zip file
+*.zip
+
+/doc
 

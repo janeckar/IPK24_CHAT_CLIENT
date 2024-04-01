@@ -23,8 +23,8 @@ class UDP_REPLY_Packet : public UDP_Packet {
     explicit UDP_REPLY_Packet(const vector<unsigned char> &new_buffer);
     void WritePacketContent() override;
     void ReadPacketContent() override;
-    Type GetPacketType() override;
-    void PrintPacket() override;
+    [[nodiscard]] Type GetPacketType() const override;
+    void PrintPacket() const override;
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_REPLY_PACKET_H

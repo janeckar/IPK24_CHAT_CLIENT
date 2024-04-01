@@ -21,7 +21,7 @@ void UDP_BYE_Packet::WritePacketContent() {
   AppendMsgIdToBuffer(msg_id);
 }
 
-Packet::Type UDP_BYE_Packet::GetPacketType() {
+Packet::Type UDP_BYE_Packet::GetPacketType() const {
   return Packet::Type::BYE;
 }
 
@@ -32,6 +32,6 @@ void UDP_BYE_Packet::ReadPacketContent() {
   msg_id = ReadMsgId(&data, cur_size);
 }
 
-void UDP_BYE_Packet::PrintPacket() {
+void UDP_BYE_Packet::PrintPacket() const {
   io::printBye(msg_id);
 }

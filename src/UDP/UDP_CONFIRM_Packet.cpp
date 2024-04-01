@@ -22,7 +22,7 @@ void UDP_CONFIRM_Packet::WritePacketContent() {
   AppendMsgIdToBuffer(msg_id);
 }
 
-Packet::Type UDP_CONFIRM_Packet::GetPacketType() {
+Packet::Type UDP_CONFIRM_Packet::GetPacketType() const {
   return Packet::Type::CONFIRM;
 }
 
@@ -33,6 +33,6 @@ void UDP_CONFIRM_Packet::ReadPacketContent() {
   msg_id = ReadMsgId(&data, cur_size);
 }
 
-void UDP_CONFIRM_Packet::PrintPacket() {
+void UDP_CONFIRM_Packet::PrintPacket() const {
   io::printConfirm(msg_id);
 }

@@ -12,12 +12,15 @@
 #include <sys/socket.h>
 #include <string>
 
+const int NUM_OF_FILE_DESCRIPTORS = 2;
 const uint16_t IPK24CHAT_SERVER_PORT = 4567;
 const uint32_t IPK24CHAT_DEFAULT_TIMEOUT = 250; // ms
 const uint16_t IPK24CHAT_DEFAULT_RETRANSMISSIONS = 3;
+const int MAX_PACKET_LENGHT = 1500;
+const int ANY_PORT = 0;
 
-struct ArgsClient {
-    struct sockaddr_in server = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
+struct Args {
+    struct sockaddr_in remoteHost = {.sin_family = AF_INET, .sin_port = htons(IPK24CHAT_SERVER_PORT)};
     __socket_type socketType = SOCK_STREAM;
     std::string hostname_ipaddress;
     int udp_timeout = IPK24CHAT_DEFAULT_TIMEOUT;
@@ -43,26 +46,38 @@ void signalHandler(int signal);
  * @param args Client arguments
  * @return socket file descriptor
  */
-int connectClientSocket(ArgsClient & args);
+int connectClientSocket(Args & args);
+
+int prepareWelcomeSocket(Args & args);
 
 /**
  * @brief Sets the socket timeout
  *
  * Can be use only on UDP socket
  *
- * @param args ArgsClient command line arguments
+ * @param args Args command line arguments
  * @param sockfd socket file descriptor
  */
-void setSocketTimeout(const ArgsClient & args, int sockfd);
+void setSocketTimeout(const Args & args, int sockfd);
 
 /**
  * Parses command line arguments and assigns them in
- * ArgsClient structure.
+ * Args structure.
  *
  * @param argc command line argument count
  * @param argv command line arguments in array
- * @return ArgsClient structure with parsed command line arguments
+ * @return Args structure with parsed command line arguments
  */
-ArgsClient parse_args(int argc, char *argv[]);
+Args parse_client_args(int argc, char *argv[]);
+
+/**
+ * Parses command line arguments and assigns them in
+ * Args structure.
+ *
+ * @param argc command line argument count
+ * @param argv command line arguments in array
+ * @return Args structure with parsed command line arguments
+ */
+Args parse_server_args(int argc, char *argv[]);
 
 #endif //IPK24_CHAT_CLIENT_HELPFUL_FUNCTIONS_H

@@ -34,10 +34,10 @@ void UDP_ERR_Packet::ReadPacketContent() {
   msg_contents = ReadMsgContents(data, cur_size);
 }
 
-Packet::Type UDP_ERR_Packet::GetPacketType() {
+Packet::Type UDP_ERR_Packet::GetPacketType() const {
   return Packet::Type::ERR;
 }
 
-void UDP_ERR_Packet::PrintPacket() {
+void UDP_ERR_Packet::PrintPacket() const {
   io::printIncomingError(display_name, msg_contents);
 }

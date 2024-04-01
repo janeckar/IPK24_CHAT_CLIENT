@@ -15,9 +15,9 @@ class UDP_CONFIRM_Packet : public UDP_Packet {
     explicit UDP_CONFIRM_Packet(unsigned short msgId);
     explicit UDP_CONFIRM_Packet(const vector<unsigned char> &new_buffer);
     void WritePacketContent() override;
-    Type GetPacketType() override;
+    [[nodiscard]] Type GetPacketType() const override;
     void ReadPacketContent() override;
-    void PrintPacket() override;
+    void PrintPacket() const override;
 };
 
 #endif //IPK24_CHAT_CLIENT_UDP_CONFIRM_PACKET_H

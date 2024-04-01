@@ -30,11 +30,39 @@ namespace str {
     std::string toLower(const std::string &input);
 
     /**
-     * @brief Get first word separated by space
-     * @param input string text
-     * @return string first word in the text
+     * if in the input string there is tcp message it extracts it
+     * the remaining content is left
+     * @param input TCP buffer with potential messages
+     * @return on Success TCP message
+     *         on Fail empty string
      */
-    std::string getFirstWord(const std::string &input);
+    std::string getTCPMessage(std::string & input);
+
+    /**
+     * Reads word from index inside of a input string
+     * after it reaches Space or CRLF sequence it will
+     * return word.
+     * @param input string from which it reads
+     * @param index inside of the string
+     * @return word or CRLF
+     */
+    std::string readWordOrCRLF(const std::string & input, int & index);
+
+    /**
+     * Reads line from index inside of a input string
+     * after it reaches CRLF sequence it will return line
+     * @param input string from which it reads
+     * @param index inside of the string
+     * @return line or CRLF
+     */
+    std::string readLineOrCRLF(const std::string & input, int & index);
+
+    /**
+     * Replaces special chars for slash and char shortcut
+     * @param input string which can contain special chars
+     * @return string with only printable characters
+     */
+    std::string replaceSChar(const std::string & input);
 
     /**
      * @brief Tells if the string characters correspond to the predicate

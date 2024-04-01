@@ -172,7 +172,7 @@ void UDP_Packet::AppendStringToBuffer(std::string str) {
 
 // public
 
-string UDP_Packet::StrError() {
+string UDP_Packet::StrError() const {
   Packet::Type packetType = GetPacketType();
   string strError = "Packet " + Packet::type_str.at(packetType) + " has incorrect or missing";
   uint16_t remaining_errors = errors;
@@ -216,7 +216,7 @@ Packet::Type UDP_Packet::GetPacketType(const vector<unsigned char> &buffer) {
   return packet_type;
 }
 
-Packet::Type UDP_Packet::GetPacketType() {
+Packet::Type UDP_Packet::GetPacketType() const {
   return Packet::GetPacketType();
 }
 

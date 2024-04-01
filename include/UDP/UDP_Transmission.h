@@ -17,12 +17,7 @@
 #include "../helpful_functions.h"
 #include "UDP_Packet.h"
 
-
-
 using namespace std;
-
-const int MAX_PACKET_LENGHT = 1500;
-const int ANY_PORT = 0;
 
 class UDP_Transmission {
   private:
@@ -31,28 +26,33 @@ class UDP_Transmission {
     unique_ptr<UDP_Packet> sentPacket = nullptr;
     bool sending = false;
     bool waitingReply = false;
+    bool waitingAny = false;
     int tries = 0; // 0 ... all tries were used, N > 0 ... have N tries to send packet
-    struct sockaddr_in serverOld{};
-    struct sockaddr_in server{};
+    struct sockaddr_in remoteHostOld{};
+    struct sockaddr_in remoteHost{};
     int sockfd;
   public:
-    UDP_Transmission(const ArgsClient & args, int sock_fd);
+    UDP_Transmission(const Args & args, int sock_fd);
+    UDP_Transmission(struct sockaddr_in remote_host, uint16_t udp_retransmission, int sock_fd);
     vector<unsigned char> GetReceivedBuffer() { return recvBuffer; };
-    u_int16_t GetUdpRetransmissions() { return udpRetransmissions; };
-    bool IsSending() { return sending; };
-    bool IsWaitingReply() { return waitingReply; };
+    [[nodiscard]] u_int16_t GetUdpRetransmissions() const { return udpRetransmissions; };
+    [[nodiscard]] bool IsSending() const { return sending; };
+    [[nodiscard]] bool IsWaitingReply() const { return waitingReply; };
+    [[nodiscard]] bool IsWaitingAny() const { return waitingAny; };
     void DecreseTries() { tries--; };
     void SetWaitingForReply() { waitingReply = true; };
     void ClearWaitingForReply() { waitingReply = false; };
-    bool IsGood() { return tries > 0; };
+    [[nodiscard]] bool IsGood() const { return tries > 0; };
     void SetPacketToBeSend(unique_ptr<UDP_Packet> packet);
-    void ClearPacketToBeSent();
+    void ClearPacketToBeSent() { sending = false; };
+    void SetWaitingAny();
+    void ClearWaitingAny() { waitingAny = false; };
     uint16_t GetSentPacketMsgID() { return sentPacket->GetMsgId(); };
+    struct sockaddr_in GetRemoteHostAddress() { return remoteHost; };
     /**
      * Send packet just one time
-     * @param buffer packet to be sent
+     * @param packet packet to be sent
      */
-    //void SendPacket(const vector<unsigned char> & buffer); //todo
     void SendPacket(UDP_Packet* packet);
     /**
      * First needs to be used method SetPacketToBeSend and than this method
@@ -82,8 +82,6 @@ class UDP_Transmission {
      */
     bool CheckDefaultServerSrcPort();
     bool ReceivePacketCheckSrcPort();
-    bool TryReceivePacket();
-    bool TryReceivePacketCheckSrcPort();
 };
 
 

@@ -20,11 +20,71 @@ std::string str::toLower(const std::string &input) {
   return output;
 }
 
-std::string str::getFirstWord(const std::string &input) {
-  std::istringstream str_stream(input);
+std::string str::getTCPMessage(std::string & input) {
+  std::string message;
+  auto it_char = input.begin();
+  input.begin();
+  for(; it_char < input.end(); it_char++){
+    message.push_back(*it_char);
+    if(*it_char == '\n'){
+      std::copy(++it_char, input.end(), input.begin());
+      input.resize(input.end() - it_char);
+      return message;
+    }
+  }
+  return "";
+}
+
+std::string str::readWordOrCRLF(const std::string & input, int &index) {
   std::string word;
-  str_stream >> word;
+  int start_index = index;
+  for(; index < input.length(); index++){
+    const char letter = input.at(index);
+    if(input.length() - start_index <= 2){ // end sequence
+      word.push_back(letter);
+    } else if(letter == '\r' || letter == '\n') {
+      break;
+    } else if(letter != ' '){
+      word.push_back(letter);
+    } else {
+        index++;
+        break;
+    }
+  }
   return word;
+}
+
+std::string str::readLineOrCRLF(const std::string & input, int & index){
+  std::string line;
+  int start_index = index;
+  for(; index < input.length(); index++){
+    const char letter = input.at(index);
+    if(input.length() - start_index <= 2){ // end sequence
+      line.push_back(letter);
+    } else if(letter == '\r' || letter == '\n') {
+      break;
+    } else {
+      line.push_back(letter);
+    }
+  }
+  return line;
+}
+
+std::string str::replaceSChar(const std::string &input) {
+  std::string output;
+  for(const char c: input){
+    switch (c){
+      case '\r':
+        output.append("\\r");
+        break;
+      case '\n':
+        output.append("\\n");
+        break;
+      default:
+        output.push_back(c);
+    }
+  }
+  return output;
 }
 
 bool str::consistsOf(const std::string &text,const std::function<bool(unsigned char)> &predicate) {
@@ -62,3 +122,5 @@ bool str::isDisplayName(const std::string &text) {
 bool str::isMsgContent(const std::string &text) {
   return !text.empty() && text.size() <= MESSAGE_CONTENT_MAXLENGTH && consistsOf(text, isVisibleCharSpace);
 }
+
+
